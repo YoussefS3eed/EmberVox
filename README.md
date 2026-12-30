@@ -32,7 +32,6 @@ View the full release page: **[EmberVox v1.0.0 Release](https://github.com/Youss
 | **macOS** | Apple Silicon `arm64` (`.dmg`) | [EmberVox-1.0.0-macos-arm64.dmg](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-macos-arm64.dmg) | `51.05 MB` |
 | **macOS** | Intel `x64` (`.dmg`) | [EmberVox-1.0.0-macos-x64.dmg](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-macos-x64.dmg) | `52.93 MB` |
 | **Linux** | Debian / Ubuntu `amd64` (`.deb`) | [EmberVox-1.0.0-linux-amd64.deb](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-linux-amd64.deb) | `35.41 MB` |
-| **Linux** | Debian / Ubuntu `arm64` (`.deb`) | [EmberVox-1.0.0-linux-arm64.deb](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-linux-arm64.deb) | `32.73 MB` |
 | **Linux** | Fedora / RHEL / openSUSE `x86_64` (`.rpm`) | [EmberVox-1.0.0-linux-x86_64.rpm](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-linux-x86_64.rpm) | `44.39 MB` |
 | **Linux** | Universal `x86_64` (`.AppImage`) | [EmberVox-1.0.0-linux-x86_64.AppImage](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-linux-x86_64.AppImage) | `41.60 MB` |
 
@@ -47,7 +46,7 @@ View the full release page: **[EmberVox v1.0.0 Release](https://github.com/Youss
 - **Linux (`.deb` / `.rpm` / `.AppImage`):**
   ```bash
   # Debian / Ubuntu
-  sudo dpkg -i EmberVox-1.0.0-linux-amd64.deb       # or arm64
+  sudo dpkg -i EmberVox-1.0.0-linux-amd64.deb
 
   # Fedora / RHEL / openSUSE
   sudo rpm -i EmberVox-1.0.0-linux-x86_64.rpm

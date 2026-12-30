@@ -139,6 +139,3 @@ publish_linux "linux-x64"
 build_deb "linux-x64" "amd64"
 build_rpm
 build_appimage
-
-publish_linux "linux-arm64"
-build_deb "linux-arm64" "arm64"
