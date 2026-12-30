@@ -7,7 +7,13 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using EmberVox.Core;
 using EmberVox.Platform.Abstractions;
+#if EV_WINDOWS
 using EmberVox.Platform.Windows;
+#elif EV_MACOS
+using EmberVox.Platform.MacOS;
+#elif EV_LINUX
+using EmberVox.Platform.Linux;
+#endif
 using EmberVox.STT.Abstractions;
 using EmberVox.STT.Providers;
 using EmberVox.Storage;
@@ -18,7 +24,7 @@ public partial class MainWindow : Window
 {
     private const string SettingsKey = "embervox_settings_v1";
 
-    private readonly WindowsDpapiSecretStore _secretStore;
+    private readonly ISecretStore _secretStore;
     private readonly EncryptedHistoryStore _store;
     private readonly IAudioCaptureService _audioCapture;
     private readonly IAudioPlaybackService _audioPlayback;
@@ -72,7 +78,7 @@ public partial class MainWindow : Window
     public event Action<string>? ShortcutDisplayChanged;
 
     public MainWindow(
-        WindowsDpapiSecretStore secretStore,
+        ISecretStore secretStore,
         EncryptedHistoryStore store,
         IAudioCaptureService audioCapture,
         IAudioPlaybackService audioPlayback,
@@ -174,7 +180,9 @@ public partial class MainWindow : Window
         {
             var hwnd = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
             var icoPath = Path.Combine(AppContext.BaseDirectory, "Assets", "embervox.ico");
+#if EV_WINDOWS
             WindowsOverlayWindowAdapter.ApplyNativeWindowIcon(hwnd, icoPath);
+#endif
         }
         catch { /* ignore */ }
     }
@@ -332,7 +340,13 @@ public partial class MainWindow : Window
             0 => 0, 7 => 1, 90 => 3, _ => 2
         };
 
+#if EV_WINDOWS
         ToggleLaunchLogin.IsChecked = WindowsStartupManager.IsLaunchAtLoginEnabled() || _settings.LaunchAtLogin;
+#elif EV_MACOS
+        ToggleLaunchLogin.IsChecked = MacOsStartupManager.IsLaunchAtLoginEnabled() || _settings.LaunchAtLogin;
+#elif EV_LINUX
+        ToggleLaunchLogin.IsChecked = LinuxStartupManager.IsLaunchAtLoginEnabled() || _settings.LaunchAtLogin;
+#endif
         ToggleRunAdmin.IsChecked = _settings.AlwaysRunAsAdmin;
         RecentTipBanner.IsVisible = !_settings.HideRecentTip;
         UpdateActivePresetHighlight();
@@ -2472,7 +2486,13 @@ public partial class MainWindow : Window
         if (_suppressUiEvents) return;
         var enabled = ToggleLaunchLogin.IsChecked == true;
         _settings.LaunchAtLogin = enabled;
+#if EV_WINDOWS
         WindowsStartupManager.SetLaunchAtLogin(enabled);
+#elif EV_MACOS
+        MacOsStartupManager.SetLaunchAtLogin(enabled);
+#elif EV_LINUX
+        LinuxStartupManager.SetLaunchAtLogin(enabled);
+#endif
         _ = PersistSettingsAsync();
     }
 

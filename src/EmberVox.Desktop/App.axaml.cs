@@ -3,7 +3,14 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using EmberVox.Core;
+using EmberVox.Platform.Abstractions;
+#if EV_WINDOWS
 using EmberVox.Platform.Windows;
+#elif EV_MACOS
+using EmberVox.Platform.MacOS;
+#elif EV_LINUX
+using EmberVox.Platform.Linux;
+#endif
 using EmberVox.STT.Abstractions;
 using EmberVox.STT.Providers;
 using EmberVox.Storage;
@@ -35,13 +42,29 @@ public partial class App : Application
 
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-            var secretStore = new WindowsDpapiSecretStore();
+#if EV_WINDOWS
+            ISecretStore secretStore = new WindowsDpapiSecretStore();
+            IAudioCaptureService audioCapture = new WindowsWasapiAudioCaptureService();
+            IAudioPlaybackService audioPlayback = new WindowsAudioPlaybackService();
+            IGlobalHotkeyService hotkeys = new WindowsGlobalHotkeyService();
+            ITextInjectionService injector = new WindowsTextInjectionService();
+            IOverlayWindowAdapter overlayAdapter = new WindowsOverlayWindowAdapter();
+#elif EV_MACOS
+            ISecretStore secretStore = new MacOsSecretStore();
+            IAudioCaptureService audioCapture = new MacOsAudioCaptureService();
+            IAudioPlaybackService audioPlayback = new MacOsAudioPlaybackService();
+            IGlobalHotkeyService hotkeys = new MacOsGlobalHotkeyService();
+            ITextInjectionService injector = new MacOsTextInjectionService();
+            IOverlayWindowAdapter overlayAdapter = new MacOsOverlayWindowAdapter();
+#elif EV_LINUX
+            ISecretStore secretStore = new LinuxSecretStore();
+            IAudioCaptureService audioCapture = new LinuxAudioCaptureService();
+            IAudioPlaybackService audioPlayback = new LinuxAudioPlaybackService();
+            IGlobalHotkeyService hotkeys = new LinuxGlobalHotkeyService();
+            ITextInjectionService injector = new LinuxTextInjectionService();
+            IOverlayWindowAdapter overlayAdapter = new LinuxOverlayWindowAdapter();
+#endif
             var historyStore = new EncryptedHistoryStore(secretStore);
-            var audioCapture = new WindowsWasapiAudioCaptureService();
-            var audioPlayback = new WindowsAudioPlaybackService();
-            var hotkeys = new WindowsGlobalHotkeyService();
-            var injector = new WindowsTextInjectionService();
-            var overlayAdapter = new WindowsOverlayWindowAdapter();
             var modelManager = new WhisperModelManager();
 
             _mainWindow = new MainWindow(

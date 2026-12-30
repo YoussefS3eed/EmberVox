@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
@@ -14,11 +13,28 @@
     <InformationalVersion>1.0.0</InformationalVersion>
     <Product>EmberVox</Product>
     <ApplicationIcon>Assets\embervox.ico</ApplicationIcon>
+
+    <!-- Determine target platform from RID if supplied, otherwise from host OS -->
+    <_EvTargetOs Condition="$(RuntimeIdentifier.StartsWith('win-'))">windows</_EvTargetOs>
+    <_EvTargetOs Condition="'$(_EvTargetOs)' == '' AND $(RuntimeIdentifier.StartsWith('osx-'))">macos</_EvTargetOs>
+    <_EvTargetOs Condition="'$(_EvTargetOs)' == '' AND $(RuntimeIdentifier.StartsWith('linux-'))">linux</_EvTargetOs>
+    <_EvTargetOs Condition="'$(_EvTargetOs)' == '' AND $([MSBuild]::IsOSPlatform('Windows'))">windows</_EvTargetOs>
+    <_EvTargetOs Condition="'$(_EvTargetOs)' == '' AND $([MSBuild]::IsOSPlatform('OSX'))">macos</_EvTargetOs>
+    <_EvTargetOs Condition="'$(_EvTargetOs)' == ''">linux</_EvTargetOs>
+
+    <TargetFramework Condition="'$(_EvTargetOs)' == 'windows'">net10.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(_EvTargetOs)' != 'windows'">net10.0</TargetFramework>
+    <DefineConstants Condition="'$(_EvTargetOs)' == 'windows'">$(DefineConstants);EV_WINDOWS</DefineConstants>
+    <DefineConstants Condition="'$(_EvTargetOs)' == 'macos'">$(DefineConstants);EV_MACOS</DefineConstants>
+    <DefineConstants Condition="'$(_EvTargetOs)' == 'linux'">$(DefineConstants);EV_LINUX</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
     <Content Include="Assets\embervox.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\embervox.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -33,9 +49,18 @@
   <ItemGroup>
     <ProjectReference Include="..\EmberVox.Core\EmberVox.Core.csproj" />
     <ProjectReference Include="..\EmberVox.Platform.Abstractions\EmberVox.Platform.Abstractions.csproj" />
-    <ProjectReference Include="..\EmberVox.Platform.Windows\EmberVox.Platform.Windows.csproj" />
     <ProjectReference Include="..\EmberVox.STT.Abstractions\EmberVox.STT.Abstractions.csproj" />
     <ProjectReference Include="..\EmberVox.STT.Providers\EmberVox.STT.Providers.csproj" />
     <ProjectReference Include="..\EmberVox.Storage\EmberVox.Storage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_EvTargetOs)' == 'windows'">
+    <ProjectReference Include="..\EmberVox.Platform.Windows\EmberVox.Platform.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_EvTargetOs)' == 'macos'">
+    <ProjectReference Include="..\EmberVox.Platform.MacOS\EmberVox.Platform.MacOS.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_EvTargetOs)' == 'linux'">
+    <ProjectReference Include="..\EmberVox.Platform.Linux\EmberVox.Platform.Linux.csproj" />
   </ItemGroup>
 </Project>

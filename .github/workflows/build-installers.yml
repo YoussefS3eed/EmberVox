@@ -1,0 +1,105 @@
+name: Build & Publish Native OS Installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag to upload installers to"
+        required: false
+        default: "v1.0.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-msi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Run unit tests
+        run: dotnet test EmberVox.sln -c Release --nologo
+      - name: Build Windows MSI installer
+        shell: pwsh
+        run: ./installer/windows/build-msi.ps1 -Version 1.0.0
+      - name: Upload MSI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-msi
+          path: dist/installers/*.msi
+
+  build-macos-dmg:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        arch: [arm64, x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build macOS DMG (${{ matrix.arch }})
+        run: |
+          chmod +x installer/macos/build-dmg.sh
+          ./installer/macos/build-dmg.sh 1.0.0 ${{ matrix.arch }}
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg-${{ matrix.arch }}
+          path: dist/installers/*.dmg
+
+  build-linux-installers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install packaging dependencies (rpm, fpm, libfuse2)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ruby ruby-dev build-essential rpm file libfuse2 libglib2.0-0
+          sudo gem install --no-document fpm
+      - name: Build Linux DEB, RPM, and AppImage installers
+        run: |
+          chmod +x installer/linux/build-linux-installers.sh
+          ./installer/linux/build-linux-installers.sh 1.0.0
+      - name: Upload Linux installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-installers
+          path: |
+            dist/installers/*.deb
+            dist/installers/*.rpm
+            dist/installers/*.AppImage
+
+  publish-release:
+    needs: [build-windows-msi, build-macos-dmg, build-linux-installers]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all built installer artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: List assets
+        run: ls -lh release-assets/
+      - name: Upload native installers to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.release_tag || github.ref_name }}"
+          if [[ "$TAG" != v* ]]; then TAG="v1.0.0"; fi
+          echo "Uploading installers to release ${TAG}..."
+          # Remove any legacy .zip asset if present
+          ZIP_IDS=$(gh api "repos/${{ github.repository }}/releases/tags/${TAG}" --jq '.assets[] | select(.name | endswith(".zip")) | .id' || true)
+          for id in $ZIP_IDS; do
+            echo "Deleting old zip asset id=$id"
+            gh api -X DELETE "repos/${{ github.repository }}/releases/assets/${id}" || true
+          done
+          gh release upload "${TAG}" release-assets/* --clobber --repo "${{ github.repository }}"
