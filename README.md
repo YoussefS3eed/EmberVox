@@ -72,127 +72,81 @@ EmberVox.sln
 
 ## Installation, Building &amp; Distribution
 
-### 1. Windows (`win-x64` &amp; `win-arm64`) — Supported Out of the Box in `v1.0.0`
+> **Maintenance Status — Final As-Is Release (`v1.0.0`)**  
+> **EmberVox v1.0.0 is a completed, as-is release.** Do not expect future updates, bug fixes, or new features. Forks and community modifications are welcome under the [MIT License](LICENSE).
 
-#### End-User Installation (Prebuilt Release)
-1. Download **`EmberVox-v1.0.0-win-x64.zip`** from the [v1.0.0 Release page](https://github.com/YoussefS3eed/EmberVox/releases/tag/v1.0.0).
-2. Install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) if not already present (for framework-dependent builds).
-3. Extract the zip to a folder of your choice (e.g., `%LOCALAPPDATA%\Programs\EmberVox`) and run **`EmberVox.Desktop.exe`**.
+### 1. Windows (`win-x64`) — Native `.msi` Installer
 
-#### Building &amp; Running from Source
-Requires Windows (`win-x64` or `win-arm64`) and the **.NET 10 SDK** (or newer).
+#### End-User Installation
+1. Download **`EmberVox-1.0.0-win-x64.msi`** from the [v1.0.0 Release page](https://github.com/YoussefS3eed/EmberVox/releases/tag/v1.0.0).
+2. Double-click the `.msi` installer (self-contained — no separate `.NET` runtime required!). It installs per-user into `%LOCALAPPDATA%\Programs\EmberVox` with Start Menu and Desktop shortcuts and clean uninstall support.
+
+#### Building &amp; Creating the MSI from Source
+Requires Windows (`win-x64`) and the **.NET 10 SDK**.
 
 ```powershell
 git clone https://github.com/YoussefS3eed/EmberVox.git
 cd EmberVox
 
-# Restore, build, and run all 56 unit tests
+# Run all 56 unit tests
 dotnet test EmberVox.sln -c Release
 
-# Run the desktop application
-dotnet run --project src/EmberVox.Desktop/EmberVox.Desktop.csproj -c Release
-```
-
-#### Packaging &amp; Distributing Portable / Self-Contained Builds
-
-```powershell
-# Framework-dependent compact build (~31 MB after stripping non-Windows runtimes)
-dotnet publish src/EmberVox.Desktop/EmberVox.Desktop.csproj -c Release -r win-x64 --no-self-contained -o dist/EmberVox-win-x64
-
-# Self-contained build (no .NET runtime required on target PC)
-dotnet publish src/EmberVox.Desktop/EmberVox.Desktop.csproj -c Release -r win-x64 --self-contained true -o dist/EmberVox-win-x64-selfcontained
-
-# Windows ARM64 build
-dotnet publish src/EmberVox.Desktop/EmberVox.Desktop.csproj -c Release -r win-arm64 --self-contained true -o dist/EmberVox-win-arm64
-
-# Strip non-target native runtime folders to shrink distribution size
-Get-ChildItem dist/EmberVox-win-x64/runtimes -Directory | Where-Object { $_.Name -ne "win-x64" } | Remove-Item -Recurse -Force
-
-# Zip for distribution
-Compress-Archive -Path "dist/EmberVox-win-x64/*" -DestinationPath "dist/EmberVox-v1.0.0-win-x64.zip" -CompressionLevel Optimal
+# Build self-contained WiX v5 MSI installer
+./installer/windows/build-msi.ps1 -Version 1.0.0
+# Output: dist/installers/EmberVox-1.0.0-win-x64.msi
 ```
 
 ---
 
-### 2. macOS (`osx-arm64` Apple Silicon &amp; `osx-x64` Intel) — Porting, Building &amp; Distribution Guide
+### 2. macOS (`osx-arm64` Apple Silicon &amp; `osx-x64` Intel) — Native `.dmg` Installer
 
-> **Platform Status:** `v1.0.0` ships with **`EmberVox.Platform.Windows` (`net10.0-windows`) only**. The Avalonia UI, Core orchestrator, Hybrid STT providers, and AES-256-GCM SQLite storage are already cross-platform behind `EmberVox.Platform.Abstractions`. Because `v1.0.0` is a final as-is release with no planned updates, macOS support requires a **community fork**.
+#### End-User Installation
+1. Download **`EmberVox-1.0.0-macos-arm64.dmg`** (Apple Silicon) or **`EmberVox-1.0.0-macos-x64.dmg`** (Intel) from the [v1.0.0 Release page](https://github.com/YoussefS3eed/EmberVox/releases/tag/v1.0.0).
+2. Open the `.dmg` and drag **EmberVox** into **`Applications`**.
+3. Because the release bundle is ad-hoc signed, clear the quarantine attribute before first launch if Gatekeeper warns:
+   ```bash
+   xattr -cr /Applications/EmberVox.app
+   ```
+4. Grant **Microphone** permission (and **Accessibility** if using auto-paste via `Cmd+V`). For audio capture, install `ffmpeg` (`brew install ffmpeg`) or `sox` (`brew install sox`).
 
-#### Step 1 — Implement `EmberVox.Platform.MacOS`
-Create `src/EmberVox.Platform.MacOS/EmberVox.Platform.MacOS.csproj` (`net10.0`) referencing `EmberVox.Platform.Abstractions`, and implement these contracts:
-- **`IAudioCaptureService` / `IAudioPlaybackService`:** CoreAudio / `AVAudioEngine` (`AVAudioInputNode` resampled to 16 kHz mono Float32, Bluetooth transport detection via `kAudioDevicePropertyTransportType`, 30s discard-only keep-awake).
-- **`IGlobalHotkeyService`:** `CGEventTapCreate` (`kCGSessionEventTap`) for hold-to-talk, double-tap hands-free, and `Esc` cancel *(requires macOS **Accessibility** and **Input Monitoring** permissions)*.
-- **`ITextInjectionService`:** `NSPasteboard` atomic save → write → synthetic `Cmd+V` (`CGEvent`) → restore, plus `NSWorkspace.FrontmostApplication` for active app context.
-- **`ISecretStore`:** macOS **Keychain Services** (`SecItemAdd` / `SecItemCopyMatching` / `SecItemDelete`).
-- **`IOverlayWindowAdapter`:** Non-activating floating `NSPanel` (`NSWindowStyleMaskNonactivatingPanel`, `NSFloatingWindowLevel`, `CanJoinAllSpaces | FullScreenAuxiliary`).
-- **Launch at login:** `SMAppService` or user LaunchAgent plist under `~/Library/LaunchAgents/`.
-
-#### Step 2 — Switch `EmberVox.Desktop.csproj` to Conditional TFM
-Use `<TargetFramework>net10.0</TargetFramework>` when building on macOS, conditionally reference `EmberVox.Platform.MacOS`, and wire it into `App.axaml.cs`.
-
-#### Step 3 — Publish &amp; Package as `.app` / `.dmg`
-
+#### Building the `.dmg` from Source (on macOS)
 ```bash
-# Publish for Apple Silicon (use -r osx-x64 for Intel Macs)
-dotnet publish src/EmberVox.Desktop/EmberVox.Desktop.csproj -c Release -r osx-arm64 --self-contained true -o dist/osx-arm64
-
-# Wrap inside an EmberVox.app bundle structure
-mkdir -p "dist/EmberVox.app/Contents/MacOS" "dist/EmberVox.app/Contents/Resources"
-cp -R dist/osx-arm64/* "dist/EmberVox.app/Contents/MacOS/"
-cp src/EmberVox.Desktop/Assets/embervox.png "dist/EmberVox.app/Contents/Resources/"
-# Add Contents/Info.plist (CFBundleExecutable=EmberVox.Desktop, NSMicrophoneUsageDescription, LSUIElement=true)
-
-# Ad-hoc sign for local testing (or replace '-' with your Developer ID Application certificate)
-codesign --force --deep --sign - "dist/EmberVox.app"
-
-# Package for distribution (.zip or .dmg)
-ditto -c -k --keepParent "dist/EmberVox.app" "dist/EmberVox-osx-arm64.zip"
-# Optional DMG:
-hdiutil create -volname "EmberVox" -srcfolder "dist/EmberVox.app" -ov -format UDZO "dist/EmberVox-osx-arm64.dmg"
+chmod +x installer/macos/build-dmg.sh
+./installer/macos/build-dmg.sh 1.0.0 arm64   # or x64
+# Output: dist/installers/EmberVox-1.0.0-macos-arm64.dmg
 ```
 
 ---
 
-### 3. Linux (`linux-x64` &amp; `linux-arm64`, X11 / Wayland) — Porting, Building &amp; Distribution Guide
+### 3. Linux (`linux-x64` &amp; `linux-arm64`) — `.deb`, `.rpm` &amp; `.AppImage`
 
-> **Platform Status:** `v1.0.0` ships with **`EmberVox.Platform.Windows` (`net10.0-windows`) only**. Running on Linux requires implementing **`EmberVox.Platform.Linux`** in a community fork.
+#### End-User Installation
+Download your preferred native package from the [v1.0.0 Release page](https://github.com/YoussefS3eed/EmberVox/releases/tag/v1.0.0):
+- **Debian / Ubuntu (`amd64` / `arm64`):**
+  ```bash
+  sudo dpkg -i EmberVox-1.0.0-linux-amd64.deb
+  # or ARM64:
+  sudo dpkg -i EmberVox-1.0.0-linux-arm64.deb
+  ```
+- **Fedora / RHEL / openSUSE (`x86_64`):**
+  ```bash
+  sudo rpm -i EmberVox-1.0.0-linux-x86_64.rpm
+  ```
+- **Universal Portable (`.AppImage`):**
+  ```bash
+  chmod +x EmberVox-1.0.0-linux-x86_64.AppImage
+  ./EmberVox-1.0.0-linux-x86_64.AppImage
+  ```
 
-#### Step 1 — Implement `EmberVox.Platform.Linux`
-Create `src/EmberVox.Platform.Linux/EmberVox.Platform.Linux.csproj` (`net10.0`) referencing `EmberVox.Platform.Abstractions`, and implement these contracts:
-- **`IAudioCaptureService` / `IAudioPlaybackService`:** PipeWire / PulseAudio (`libpulse-simple` / `pw-pulse` compatibility layer) or ALSA capture at 16 kHz mono Float32, detecting BlueZ HFP sources (`device.api == "bluez5"`).
-- **`IGlobalHotkeyService`:**
-  - **X11:** Passive `XRecord` or `XGrabKey` listener.
-  - **Wayland:** `org.freedesktop.portal.GlobalShortcuts` via D-Bus (e.g., `Tmds.DBus.Protocol`), recommending tap-to-toggle if a compositor lacks key-release events.
-- **`ITextInjectionService`:** Atomic clipboard save → write → paste → restore using **`xclip` + `xdotool`** (X11) or **`wl-copy` + `wtype` / `ydotool`** (Wayland), using `Ctrl+Shift+V` for detected terminals.
-- **`ISecretStore`:** Freedesktop Secret Service (`org.freedesktop.secrets` / `libsecret` / GNOME Keyring / KWallet).
-- **`IOverlayWindowAdapter`:** `_NET_WM_WINDOW_TYPE_DOCK` + `WM_HINTS.input = False` on X11, or `wlr-layer-shell` / borderless utility window on Wayland.
-- **Launch at login:** Write an XDG desktop entry to `~/.config/autostart/embervox.desktop`.
+*Optional runtime tools for clipboard paste &amp; audio capture:*
+- **X11:** `sudo apt install xclip xdotool pulseaudio-utils`
+- **Wayland:** `sudo apt install wl-clipboard wtype pipewire`
 
-#### Step 2 — Switch `EmberVox.Desktop.csproj` to Conditional TFM
-Use `<TargetFramework>net10.0</TargetFramework>` when building on Linux, conditionally reference `EmberVox.Platform.Linux`, and wire it into `App.axaml.cs`.
-
-#### Step 3 — Publish &amp; Package (`.tar.gz`, `.AppImage`, or `.deb`)
-
+#### Building Linux Installers from Source (on Linux)
 ```bash
-# Publish for Linux x64 (use -r linux-arm64 for ARM64)
-dotnet publish src/EmberVox.Desktop/EmberVox.Desktop.csproj -c Release -r linux-x64 --self-contained true -o dist/EmberVox-linux-x64
-
-# Strip non-linux-x64 native runtimes if present
-find dist/EmberVox-linux-x64/runtimes -mindepth 1 -maxdepth 1 -type d ! -name "linux-x64" -exec rm -rf {} +
-
-# Option A: Portable tarball
-tar -czf dist/EmberVox-linux-x64.tar.gz -C dist EmberVox-linux-x64
-
-# Option B: AppImage (using appimagetool + AppDir containing embervox.desktop & embervox.png)
-mkdir -p dist/EmberVox.AppDir/usr/bin dist/EmberVox.AppDir/usr/share/icons/hicolor/256x256/apps
-cp -R dist/EmberVox-linux-x64/* dist/EmberVox.AppDir/usr/bin/
-cp src/EmberVox.Desktop/Assets/embervox.png dist/EmberVox.AppDir/usr/share/icons/hicolor/256x256/apps/embervox.png
-# Add AppRun + embervox.desktop, then:
-appimagetool dist/EmberVox.AppDir dist/EmberVox-x86_64.AppImage
-
-# Option C: Debian / Ubuntu .deb package (dpkg-deb --build)
-# Place binaries in /opt/embervox/, symlink /usr/local/bin/embervox,
-# add /usr/share/applications/embervox.desktop + icon, and create DEBIAN/control.
+chmod +x installer/linux/build-linux-installers.sh
+./installer/linux/build-linux-installers.sh 1.0.0
+# Outputs in dist/installers/: .deb (amd64 + arm64), .rpm (x86_64), .AppImage (x86_64)
 ```
 
 ---
