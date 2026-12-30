@@ -1,0 +1,957 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:EmberVox.Desktop"
+        x:Class="EmberVox.Desktop.MainWindow"
+        Title="EmberVox"
+        Width="986"
+        Height="662"
+        MinWidth="820"
+        MinHeight="560"
+        SystemDecorations="None"
+        CanResize="True"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgCanvasBrush}">
+
+  <Grid>
+    <Border BorderBrush="{DynamicResource WindowBorderBrush}"
+            BorderThickness="1"
+            Background="{DynamicResource CanvasBackgroundBrush}">
+      <Grid ColumnDefinitions="218,*">
+
+        <Border x:Name="TitleDragBar" Grid.ColumnSpan="2" Height="30" VerticalAlignment="Top" Background="Transparent" ZIndex="2" />
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Spacing="4" Margin="0,7,10,0" ZIndex="10">
+          <Button x:Name="BtnMinimize" Classes="winctrl" ToolTip.Tip="Minimize">
+            <Path Data="M 0 0 L 10 0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" />
+          </Button>
+          <Button x:Name="BtnClose" Classes="winctrl close" ToolTip.Tip="Close to tray">
+            <Path Data="M 0 0 L 9 9 M 9 0 L 0 9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" />
+          </Button>
+        </StackPanel>
+
+        <!-- LEFT FLOATING SIDEBAR (206px inset inside 218px column, matches Estarsel 986x662) -->
+        <Border Grid.Column="0" Margin="10,10,2,10" Background="{DynamicResource SidebarGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="10,14,10,10" ZIndex="5">
+          <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+
+            <StackPanel x:Name="BrandHeader" Grid.Row="0" Orientation="Horizontal" Spacing="7" Margin="5,1,5,16" Background="Transparent">
+              <Canvas Width="28" Height="16" VerticalAlignment="Center">
+                <Path Data="M 2,12 C 4.2,12 5,7 7.2,7 C 9.4,7 10.2,13 12.4,13 C 14.6,13 15.2,5 17.4,5 C 19.6,5 20.4,12 22.6,12 C 24.6,12 25.6,7.5 27.6,7.5"
+                      Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2.0" StrokeLineCap="Round" StrokeJoin="Round" />
+                <Border Canvas.Left="19.5" Canvas.Top="1" Width="8" Height="2.6" CornerRadius="1.3" Background="{DynamicResource AccentGradientBrush}" />
+              </Canvas>
+              <TextBlock Text="embervox" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" LetterSpacing="-0.4" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Spacing="3">
+              <Button x:Name="NavHome" Classes="nav active" Click="OnNavClick" Tag="home">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Path Grid.Column="0" Margin="0,0,10,0" Width="14" Height="14" Stretch="Uniform" Data="M 3 9.5 L 10 3.5 L 17 9.5 V 16.5 H 12.5 V 12.5 H 7.5 V 16.5 H 3 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeJoin="Round" />
+                  <TextBlock Grid.Column="1" Text="Home" VerticalAlignment="Center" />
+                  <Ellipse x:Name="DotHome" Grid.Column="2" Width="6" Height="6" Fill="{DynamicResource AccentPrimaryBrush}" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+              <Button x:Name="NavHistory" Classes="nav" Click="OnNavClick" Tag="history">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Path Grid.Column="0" Margin="0,0,10,0" Width="14" Height="14" Stretch="Uniform" Data="M 10,3 A 7,7 0 1 1 9.99,3 Z M 10,6.2 V 10 L 12.7,11.7" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineCap="Round" />
+                  <TextBlock Grid.Column="1" Text="History" VerticalAlignment="Center" />
+                  <Ellipse x:Name="DotHistory" Grid.Column="2" Width="6" Height="6" Fill="{DynamicResource AccentPrimaryBrush}" IsVisible="False" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+              <Button x:Name="NavVocabulary" Classes="nav" Click="OnNavClick" Tag="vocabulary">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Path Grid.Column="0" Margin="0,0,10,0" Width="14" Height="14" Stretch="Uniform" Data="M 4,3 H 16 V 17 H 4 Z M 7.2,7 H 12.8 M 7.2,10.2 H 12.8 M 7.2,13.4 H 10.6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineCap="Round" />
+                  <TextBlock Grid.Column="1" Text="Vocabulary" VerticalAlignment="Center" />
+                  <Ellipse x:Name="DotVocabulary" Grid.Column="2" Width="6" Height="6" Fill="{DynamicResource AccentPrimaryBrush}" IsVisible="False" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+              <Button x:Name="NavSettings" Classes="nav" Click="OnNavClick" Tag="settings">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Path Grid.Column="0" Margin="0,0,10,0" Width="14" Height="14" Stretch="Uniform" Data="M 3,6 H 17 M 3,10 H 17 M 3,14 H 17" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineCap="Round" />
+                  <TextBlock Grid.Column="1" Text="Settings" VerticalAlignment="Center" />
+                  <Ellipse x:Name="DotSettings" Grid.Column="2" Width="6" Height="6" Fill="{DynamicResource AccentPrimaryBrush}" IsVisible="False" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+            </StackPanel>
+
+            <Border Grid.Row="2" />
+
+            <!-- Write it in Card -->
+            <Border Grid.Row="3" Background="{DynamicResource BgInsetBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+              <StackPanel Spacing="7">
+                <TextBlock Text="Write it in" FontSize="10.5" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Border Background="{DynamicResource BgTroughBrush}" BorderBrush="{DynamicResource BorderDividerBrush}" BorderThickness="1" CornerRadius="7" Padding="2">
+                  <Grid ColumnDefinitions="*,2,*">
+                    <Button x:Name="BtnWriteEnglish" Grid.Column="0" Classes="seg active" Padding="4,0" FontSize="11.5" Content="English" Click="OnWriteModeClick" Tag="english" />
+                    <Button x:Name="BtnWriteSpoken" Grid.Column="2" Classes="seg" Padding="4,0" FontSize="11.5" Content="As spoken" Click="OnWriteModeClick" Tag="spoken" />
+                  </Grid>
+                </Border>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,1,0,0">
+                  <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="0,0,4,0">
+                    <Grid Width="10" Height="10" VerticalAlignment="Center">
+                      <Ellipse x:Name="SidebarDotHalo" Width="10" Height="10" Fill="{DynamicResource AccentSoftBgBrush}" />
+                      <Ellipse x:Name="SidebarDotCore" Width="6" Height="6" Fill="{DynamicResource AccentPrimaryBrush}" />
+                    </Grid>
+                    <TextBlock x:Name="SidebarStatusText" Text="Ready · hold" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <Border x:Name="SidebarShortcutBadge" Grid.Column="1" Background="{DynamicResource BgKeycapBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1,1,1,1.5" CornerRadius="5" Padding="6,1.5" IsHitTestVisible="False">
+                    <TextBlock x:Name="SidebarShortcutText" Text="Ctrl+Win" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </Border>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- Engine Status Card -->
+            <Border Grid.Row="4" Background="{DynamicResource BgInsetBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,7">
+              <StackPanel Spacing="7">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource BgSegmentActiveBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+                    <TextBlock Text="E" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="Active Engine" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock x:Name="SidebarEngineModeText" Text="Hybrid Auto" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </StackPanel>
+                </StackPanel>
+                <Border Height="5" CornerRadius="2.5" Background="{DynamicResource AccentBarTrackBrush}" ClipToBounds="True">
+                  <Border x:Name="EngineStatusBar" HorizontalAlignment="Left" Width="168" CornerRadius="2.5" Background="{DynamicResource QuotaBarBrush}" />
+                </Border>
+                <StackPanel Spacing="1">
+                  <TextBlock x:Name="SidebarEnginePrimaryText" Text="Gemini 3.1 Flash Lite" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="SidebarEngineSubText" Text="Encrypted locally · AES-256-GCM" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Classes="outline" Height="28" HorizontalAlignment="Stretch" Padding="8,0" Click="OnConfigureEngineClick">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="Configure Engine" FontSize="11.5" FontWeight="Medium" />
+                    <TextBlock Text="↗" FontSize="11" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Grid.Row="5" Text="EmberVox 1.0.0" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="4,1,0,0" />
+          </Grid>
+        </Border>
+
+        <!-- RIGHT MAIN CONTENT -->
+        <Grid Grid.Column="1" Margin="28,24,28,20">
+
+          <!-- VIEW 1: HOME -->
+          <ScrollViewer x:Name="ViewHome" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="14" Margin="0,0,4,12">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="Home" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" LetterSpacing="-0.3" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Bottom">
+                  <StackPanel Spacing="4">
+                    <Button Classes="flat" Click="OnRangeTabClick" Tag="today"><TextBlock x:Name="LblTabToday" Text="Today" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" /></Button>
+                    <Border x:Name="BarTabToday" Height="2" CornerRadius="1" Background="{DynamicResource AccentGradientBrush}" />
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <Button Classes="flat" Click="OnRangeTabClick" Tag="7d"><TextBlock x:Name="LblTab7Days" Text="7 days" FontSize="12" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" /></Button>
+                    <Border x:Name="BarTab7Days" Height="2" CornerRadius="1" Background="{DynamicResource AccentGradientBrush}" IsVisible="False" />
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <Button Classes="flat" Click="OnRangeTabClick" Tag="30d"><TextBlock x:Name="LblTab30Days" Text="30 days" FontSize="12" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" /></Button>
+                    <Border x:Name="BarTab30Days" Height="2" CornerRadius="1" Background="{DynamicResource AccentGradientBrush}" IsVisible="False" />
+                  </StackPanel>
+                  <StackPanel Spacing="4">
+                    <Button Classes="flat" Click="OnRangeTabClick" Tag="all"><TextBlock x:Name="LblTabAllTime" Text="All time" FontSize="12" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" /></Button>
+                    <Border x:Name="BarTabAllTime" Height="2" CornerRadius="1" Background="{DynamicResource AccentGradientBrush}" IsVisible="False" />
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel Spacing="3">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <TextBlock x:Name="HeroMetricNumber" Text="0" FontSize="38" FontWeight="Light" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="40" VerticalAlignment="Bottom" />
+                  <TextBlock x:Name="HeroMetricUnit" Text="min" FontSize="18" FontWeight="Regular" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4" VerticalAlignment="Bottom" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock x:Name="HeroMetricCaption" Text="saved today, compared with typing at" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                  <Button Classes="flat" VerticalAlignment="Center">
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedLeft">
+                        <Border Background="{DynamicResource BgInsetBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Width="254">
+                          <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Grid.Column="0" Text="Typing speed baseline" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                              <TextBlock x:Name="FlyoutWpmValue" Grid.Column="1" Text="40 WPM" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentPrimaryBrush}" />
+                            </Grid>
+                            <Slider x:Name="WpmSlider" Minimum="15" Maximum="160" Value="40" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OnWpmSliderChanged" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <Button Classes="outline" Padding="9,4" FontSize="11.5" Content="30" Click="OnWpmPresetClick" Tag="30" />
+                              <Button Classes="outline" Padding="9,4" FontSize="11.5" Content="40" Click="OnWpmPresetClick" Tag="40" />
+                              <Button Classes="outline" Padding="9,4" FontSize="11.5" Content="55" Click="OnWpmPresetClick" Tag="55" />
+                              <Button Classes="outline" Padding="9,4" FontSize="11.5" Content="75" Click="OnWpmPresetClick" Tag="75" />
+                              <Button Classes="outline" Padding="9,4" FontSize="11.5" Content="100" Click="OnWpmPresetClick" Tag="100" />
+                            </StackPanel>
+                          </StackPanel>
+                        </Border>
+                      </Flyout>
+                    </Button.Flyout>
+                    <Border BorderBrush="{DynamicResource TextMutedBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,1">
+                      <TextBlock x:Name="WpmLinkText" Text="40 WPM" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </Border>
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+
+              <Border BorderBrush="{DynamicResource BorderDividerBrush}" BorderThickness="0,1,0,1" Padding="0,11">
+                <Grid ColumnDefinitions="*,1,*,1,*,1,*">
+                  <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
+                    <TextBlock Text="Words" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock x:Name="KpiWordsValue" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock x:Name="KpiWordsSub" Text="today" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                  </StackPanel>
+                  <Border Grid.Column="1" Background="{DynamicResource BorderDividerBrush}" />
+                  <StackPanel Grid.Column="2" Spacing="3" Margin="14,0,12,0">
+                    <TextBlock Text="Dictations" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock x:Name="KpiDictationsValue" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock x:Name="KpiDictationsSub" Text="today" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                  </StackPanel>
+                  <Border Grid.Column="3" Background="{DynamicResource BorderDividerBrush}" />
+                  <StackPanel Grid.Column="4" Spacing="3" Margin="14,0,12,0">
+                    <TextBlock Text="Speaking speed" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
+                      <TextBlock x:Name="KpiSpeedValue" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="WPM" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                    </StackPanel>
+                    <TextBlock Text="all time" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                  </StackPanel>
+                  <Border Grid.Column="5" Background="{DynamicResource BorderDividerBrush}" />
+                  <StackPanel Grid.Column="6" Spacing="3" Margin="14,0,0,0">
+                    <TextBlock Text="Streak" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
+                      <TextBlock x:Name="KpiStreakValue" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="day" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                    </StackPanel>
+                    <TextBlock x:Name="KpiStreakSub" Text="all time" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Grid ColumnDefinitions="1.35*,14,1*">
+                <Border Grid.Column="0" Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                  <Grid RowDefinitions="Auto,*,Auto" Height="138">
+                    <TextBlock x:Name="ChartTitleText" Grid.Row="0" Text="Words per hour" FontSize="11.5" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Grid x:Name="ChartBarsGrid" Grid.Row="1" Margin="0,10,0,6" VerticalAlignment="Bottom" Height="88" />
+                    <Grid x:Name="ChartLabelsGrid" Grid.Row="2" />
+                  </Grid>
+                </Border>
+                <Border Grid.Column="2" Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                  <StackPanel Spacing="12">
+                    <TextBlock Text="How you spoke" FontSize="11.5" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Border Height="12" CornerRadius="6" Background="{DynamicResource AccentBarTrackBrush}" ClipToBounds="True">
+                      <Grid x:Name="LangBarGrid" ColumnDefinitions="50*,50*">
+                        <Border Grid.Column="0" Background="{DynamicResource QuotaBarBrush}" CornerRadius="6,0,0,6" />
+                        <Border Grid.Column="1" Background="{DynamicResource AccentBarTrackBrush}" />
+                      </Grid>
+                    </Border>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="عربي" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock x:Name="LangArPctText" Text="0%" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="English" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock x:Name="LangEnPctText" Text="0%" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="HowYouSpokeSub" Text="Hold Ctrl+Win anywhere to start dictating." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="17" Margin="0,4,0,0" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Recent" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="flat" Click="OnAllHistoryClick"><TextBlock Text="All history →" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" /></Button>
+                </Grid>
+                <!-- Bulletproof tip banner: explicit plain TextBlocks (no inline Run) so text renders cleanly in all 4 themes -->
+                <Border x:Name="RecentTipBanner" Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="12,8">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Grid.Column="0" Width="14" Height="4" CornerRadius="2" Background="{DynamicResource AccentPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                      <TextBlock Text="A word came out wrong? Click " FontSize="11.5" FontWeight="Regular" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                      <TextBlock Text="Fix a word" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                      <TextBlock Text=" on that dictation and EmberVox learns it." FontSize="11.5" FontWeight="Regular" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <Button Grid.Column="2" Classes="winctrl" Click="OnDismissRecentTipClick"><TextBlock Text="✕" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" /></Button>
+                  </Grid>
+                </Border>
+                <StackPanel x:Name="RecentRowsPanel" Spacing="0" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- VIEW 2: HISTORY -->
+          <Grid x:Name="ViewHistory" RowDefinitions="Auto,*" IsVisible="False">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,14">
+              <TextBlock Grid.Column="0" Text="History" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" LetterSpacing="-0.3" VerticalAlignment="Center" />
+              <TextBox x:Name="HistorySearchBox" Grid.Column="1" Classes="themed" Width="236" CornerRadius="16" Padding="12,6" Watermark="🔍  Search what you said" TextChanged="OnHistorySearchChanged" Margin="0,0,8,0" />
+              <Button x:Name="BtnFilterReported" Grid.Column="2" Classes="outline" CornerRadius="16" Padding="12,5" Content="Reported" Click="OnToggleReportedFilterClick" Margin="0,0,6,0" />
+              <Button Grid.Column="3" Classes="outline" CornerRadius="16" Width="30" Height="30" Padding="0" Content="↻" FontSize="13.5" Click="OnRefreshHistoryClick" ToolTip.Tip="Refresh history" />
+            </Grid>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <StackPanel x:Name="HistoryListPanel" Spacing="2" Margin="0,0,4,14" />
+            </ScrollViewer>
+          </Grid>
+
+          <!-- VIEW 3: VOCABULARY -->
+          <Grid x:Name="ViewVocabulary" RowDefinitions="Auto,Auto,Auto,*" IsVisible="False">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+              <StackPanel Grid.Column="0" Spacing="3">
+                <TextBlock Text="Context-Aware Vocabulary" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" LetterSpacing="-0.3" />
+                <TextBlock Text="Teach EmberVox your team's names and jargon once. It uses the sentence and your note to tell BAUS from the boss — never reading your screen." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="outline" Padding="12,6" Content="How it works" Click="OnOpenHowItWorksClick" VerticalAlignment="Top" Margin="14,2,0,0" />
+            </Grid>
+            <Border Grid.Row="1" Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,12">
+              <Grid ColumnDefinitions="*,8,Auto">
+                <TextBox x:Name="VocabQuickAddInput" Grid.Column="0" Classes="themed" Watermark="Type a word your team uses (e.g. BAUS, NoorPay, Shaimaa)..." />
+                <Button Grid.Column="2" Classes="cta" Content="Add" Click="OnVocabQuickAddClick" />
+              </Grid>
+            </Border>
+            <Border Grid.Row="2" Background="{DynamicResource BgInsetBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,12">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Context in action — live rewrite preview" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource AccentPrimaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="Uses sentence + your note" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,12,*">
+                  <StackPanel Grid.Column="0" Spacing="2">
+                    <TextBlock Text="Heard: &quot;Let's pause all this work until we get approval on the pause PR first.&quot;" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="VocabLiveDemoOut1" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="2">
+                    <TextBlock Text="Heard: &quot;The boss wants the report tomorrow.&quot;" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="VocabLiveDemoOut2" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+              <StackPanel x:Name="VocabListPanel" Spacing="7" Margin="0,0,4,14" />
+            </ScrollViewer>
+          </Grid>
+
+          <!-- VIEW 4: SETTINGS -->
+          <ScrollViewer x:Name="ViewSettings" VerticalScrollBarVisibility="Auto" IsVisible="False">
+            <StackPanel Spacing="14" Margin="0,0,4,20">
+              <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" LetterSpacing="-0.3" />
+
+              <!-- Collapsible Bluetooth Warmup Guide -->
+              <Border x:Name="SettingsBluetoothGuideCard" Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="24,22,24,18" IsVisible="False">
+                <StackPanel Spacing="0">
+                  <TextBlock Text="Wait for the pill before you speak" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="Your headset connects over Bluetooth, so it can't always hear you the moment you press the key. The pill tells you when it does." FontSize="13.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="20" Margin="0,6,0,16" />
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+                  <Grid ColumnDefinitions="192,*" Margin="0,12">
+                    <Border Grid.Column="0" Width="166" Height="42" HorizontalAlignment="Left" CornerRadius="21" Background="{DynamicResource PillGradientBrush}" BorderBrush="{DynamicResource BorderPillBrush}" BorderThickness="1" Padding="15,0">
+                      <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Ellipse Width="9" Height="9" Stroke="#8FA3B5" StrokeThickness="1.6" />
+                        <TextBlock Text="Warming up..." FontSize="13" FontWeight="SemiBold" Foreground="#FFFAFF" />
+                      </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="Don't speak yet" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="Bluetooth takes 1–3 seconds to open the mic radio link." FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+                  <Grid ColumnDefinitions="192,*" Margin="0,12">
+                    <Border Grid.Column="0" Width="166" Height="42" HorizontalAlignment="Left" CornerRadius="21" Background="{DynamicResource PillGradientBrush}" BorderBrush="{DynamicResource AccentHoverBorderBrush}" BorderThickness="1" Padding="15,0">
+                      <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                        <Ellipse Grid.Column="0" Width="9" Height="9" Fill="{DynamicResource AccentPrimaryBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <local:WaveformControl Grid.Column="1" Height="22" StrokeWidth="2.1" Amplitude="0.82" />
+                      </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="Speak" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="The dot lights up and the line moves with your real microphone volume." FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+                  <Grid ColumnDefinitions="192,*" Margin="0,12">
+                    <Border Grid.Column="0" Width="166" Height="42" HorizontalAlignment="Left" CornerRadius="21" Background="{DynamicResource PillGradientBrush}" BorderBrush="{DynamicResource BorderPillBrush}" BorderThickness="1" Padding="15,0">
+                      <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                        <Ellipse Grid.Column="0" Width="9" Height="9" Stroke="#8FA3B5" StrokeThickness="1.6" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <local:WaveformControl Grid.Column="1" Height="20" IsDashed="True" />
+                      </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="Pause for a moment" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="640ms dropout detected on Bluetooth. Auto-resumes as soon as audio returns." FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" Margin="0,4,0,12" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="Wired or USB-dongle microphones start instantly with zero warmup." FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="cta" Content="Got it" Click="OnHideSettingsBtGuideClick" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <!-- CARD 1: DICTATION -->
+              <Border Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18,14">
+                <StackPanel Spacing="0">
+                  <TextBlock Text="Dictation" FontSize="11" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,12">
+                    <StackPanel Grid.Column="0" Spacing="3">
+                      <TextBlock Text="Shortcut" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock x:Name="ShortcutSubtitleText" Text="Hold to talk, let go to paste. Double-tap to keep listening; press once more to send." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                      <!-- Post-save live Try-It strip matching Estarsel Settings -->
+                      <StackPanel x:Name="ShortcutTryItStrip" Orientation="Horizontal" Spacing="6" Margin="0,3,0,0" IsVisible="False">
+                        <Border x:Name="ChipTryHold" Height="22" CornerRadius="11" Padding="10,0" Background="{DynamicResource BgTroughBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+                          <TextBlock x:Name="ChipTryHoldText" Text="Hold" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="ChipTryDoubleTap" Height="22" CornerRadius="11" Padding="10,0" Background="{DynamicResource BgTroughBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+                          <TextBlock x:Name="ChipTryDoubleTapText" Text="Double-tap" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                        </Border>
+                      </StackPanel>
+                    </StackPanel>
+                    <Button x:Name="BtnDictationShortcut" Grid.Column="1" Classes="flat" VerticalAlignment="Center" Click="OnOpenDictationShortcutRecorderClick" ToolTip.Tip="Click to record a custom dictation shortcut">
+                      <Border x:Name="DictationShortcutFrame" Background="{DynamicResource BgInsetBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1.2" CornerRadius="7" Padding="4,3">
+                        <StackPanel x:Name="DictationShortcutCapsPanel" Orientation="Horizontal" Spacing="4" />
+                      </Border>
+                    </Button>
+                  </Grid>
+
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+
+                  <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,12">
+                    <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,10,0">
+                      <TextBlock Text="Write it in" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="English, or exactly as spoken. The shortcut switches between them." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button x:Name="BtnWriteModeShortcut" Grid.Column="1" Classes="outline" Margin="0,0,8,0" Padding="9,4" MinWidth="84" VerticalAlignment="Center" Click="OnOpenWriteModeShortcutRecorderClick" ToolTip.Tip="Optional shortcut to switch between English and As spoken">
+                      <StackPanel x:Name="WriteModeShortcutContent" Orientation="Horizontal" Spacing="4">
+                        <TextBlock x:Name="WriteModeShortcutPlaceholder" Text="Add shortcut" FontSize="11" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      </StackPanel>
+                    </Button>
+                    <Border Grid.Column="2" Background="{DynamicResource BgTroughBrush}" BorderBrush="{DynamicResource BorderDividerBrush}" BorderThickness="1" CornerRadius="8" Padding="2.5" Width="158" VerticalAlignment="Center">
+                      <Grid ColumnDefinitions="*,2.5,*">
+                        <Button x:Name="BtnSettingsWriteEnglish" Grid.Column="0" Classes="seg active" Content="English" Click="OnWriteModeClick" Tag="english" />
+                        <Button x:Name="BtnSettingsWriteSpoken" Grid.Column="2" Classes="seg" Content="As spoken" Click="OnWriteModeClick" Tag="spoken" />
+                      </Grid>
+                    </Border>
+                  </Grid>
+
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+
+                  <!-- Real WASAPI Microphone + Live Mic Level Meter -->
+                  <StackPanel Spacing="7" Margin="0,12,0,2">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="Microphone" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock x:Name="SettingsMicSubtitle" Text="Detecting Windows microphones..." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Button Classes="flat" HorizontalAlignment="Left" Click="OnShowSettingsBtGuideClick" Margin="0,2,0,0">
+                          <Border BorderBrush="{DynamicResource TextPrimaryBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,1">
+                            <TextBlock Text="What to expect with Bluetooth" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                          </Border>
+                        </Button>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <ComboBox x:Name="MicComboBox" Classes="themed" Width="210" SelectionChanged="OnMicSelectionChanged" />
+                        <Button x:Name="BtnMicTest" Classes="outline" Padding="10,4" FontSize="11.5" Content="Test Mic" Click="OnTestMicToggleClick" />
+                      </StackPanel>
+                    </Grid>
+                    <!-- Live Mic RMS Bar -->
+                    <Border Height="6" CornerRadius="3" Background="{DynamicResource BgTroughBrush}" BorderBrush="{DynamicResource BorderDividerBrush}" BorderThickness="1" ClipToBounds="True">
+                      <Border x:Name="MicLevelFill" HorizontalAlignment="Left" Width="0" CornerRadius="3" Background="{DynamicResource AccentGradientBrush}" />
+                    </Border>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- CARD 2: ENGINE & HYBRID CLOUD / OFFLINE -->
+              <Border Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18,14">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Engine &amp; Hybrid Cloud / Offline" FontSize="11" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                  <!-- Execution Mode Selector -->
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                      <TextBlock Text="Execution mode" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="Hybrid Auto uses your cloud provider first and automatically falls back to local whisper.cpp offline." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="{DynamicResource BgTroughBrush}" BorderBrush="{DynamicResource BorderDividerBrush}" BorderThickness="1" CornerRadius="7" Padding="2.5" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="2.5">
+                        <Button x:Name="BtnExecHybrid" Classes="seg active" Padding="10,0" Content="Hybrid Auto" Click="OnExecutionModeClick" Tag="hybrid" />
+                        <Button x:Name="BtnExecOffline" Classes="seg" Padding="10,0" Content="Offline Only" Click="OnExecutionModeClick" Tag="offline" />
+                        <Button x:Name="BtnExecCloud" Classes="seg" Padding="10,0" Content="Cloud Only" Click="OnExecutionModeClick" Tag="cloud" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+
+                  <!-- Smart One-Click Preset Chips (live active highlight) -->
+                  <StackPanel Spacing="5">
+                    <TextBlock Text="Quick presets" FontSize="11" FontWeight="Regular" Foreground="{DynamicResource TextMutedBrush}" />
+                    <WrapPanel Orientation="Horizontal">
+                      <Button x:Name="BtnPresetGeminiDirect" Classes="outline" Padding="9,4" FontSize="11" Content="Best Speed &amp; Quality (Gemini)" Click="OnPresetClick" Tag="gemini-direct" Margin="0,0,5,5" />
+                      <Button x:Name="BtnPresetNvidiaHybrid" Classes="outline" Padding="9,4" FontSize="11" Content="NVIDIA NIM (Nemotron Ultra)" Click="OnPresetClick" Tag="nvidia-hybrid" Margin="0,0,5,5" />
+                      <Button x:Name="BtnPresetOfflineGemini" Classes="outline" Padding="9,4" FontSize="11" Content="Offline Whisper + Gemini Rewrite" Click="OnPresetClick" Tag="offline-gemini" Margin="0,0,5,5" />
+                      <Button x:Name="BtnPresetOfflineNvidia" Classes="outline" Padding="9,4" FontSize="11" Content="Offline Whisper + NVIDIA Rewrite" Click="OnPresetClick" Tag="offline-nvidia" Margin="0,0,5,5" />
+                      <Button x:Name="BtnPresetOfflineOnly" Classes="outline" Padding="9,4" FontSize="11" Content="100% Offline (Local whisper.cpp)" Click="OnPresetClick" Tag="offline-only" Margin="0,0,5,5" />
+                    </WrapPanel>
+                  </StackPanel>
+
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+
+                  <!-- Per-Provider DPAPI API Key Vault -->
+                  <StackPanel Spacing="7">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="API Key Vault (Windows DPAPI)" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="Each provider's key is encrypted independently in Windows DPAPI — saving Gemini and NVIDIA preserves all keys simultaneously." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel x:Name="ApiKeyVaultPanel" Spacing="6" />
+                  </StackPanel>
+
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+
+                  <!-- Stage 1: Speech-to-Text (STT) -->
+                  <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="Stage 1 · Speech-to-Text (STT)" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Gemini transcribes audio multimodally; NVIDIA NIM supports omni audio chat and legacy endpoints." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <ComboBox x:Name="CloudProviderCombo" Grid.Column="1" Classes="themed" Width="210" SelectionChanged="OnCloudProviderChanged">
+                        <ComboBoxItem Content="Google Gemini (Multimodal)" />
+                        <ComboBoxItem Content="NVIDIA NIM (ASR)" />
+                        <ComboBoxItem Content="Groq (Whisper Large-v3-Turbo)" />
+                        <ComboBoxItem Content="OpenAI (Whisper-1)" />
+                        <ComboBoxItem Content="Deepgram (Nova-3)" />
+                        <ComboBoxItem Content="Local whisper.cpp (Offline)" />
+                        <ComboBoxItem Content="Custom OpenAI-Compatible" />
+                      </ComboBox>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="150,6,*,6,Auto,5,Auto">
+                      <TextBox x:Name="Stage1FilterBox" Grid.Column="0" Classes="themed" Watermark="Filter models..." TextChanged="OnStage1FilterChanged" />
+                      <ComboBox x:Name="Stage1ModelCombo" Grid.Column="2" Classes="themed" HorizontalAlignment="Stretch" SelectionChanged="OnStage1ModelComboChanged" />
+                      <Button x:Name="BtnFetchStage1Models" Grid.Column="4" Classes="outline" Content="Fetch Live Models" Click="OnFetchStage1ModelsClick" />
+                      <Button x:Name="BtnTestStage1Model" Grid.Column="6" Classes="cta" Padding="11,5" FontSize="11.5" Content="Test Model" Click="OnTestStage1ModelClick" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,6,Auto">
+                      <TextBox x:Name="Stage1CustomModelBox" Grid.Column="0" Classes="themed" Watermark="Or type exact Stage 1 model ID (e.g. gemini-3.1-flash-lite, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning)" />
+                      <Button Grid.Column="2" Classes="outline" Content="Apply ID" Click="OnApplyStage1CustomModelClick" />
+                    </Grid>
+                    <TextBlock x:Name="Stage1ModelStatusText" Text="" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" IsVisible="False" TextWrapping="Wrap" />
+                  </StackPanel>
+
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+
+                  <!-- Stage 2: Context-Aware Rewrite -->
+                  <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="Stage 2 · Context-Aware Rewrite" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Arabic↔English cleanup, filler removal &amp; Context-Aware Vocabulary. Use Single-Pass with Gemini to skip redundant calls." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <ComboBox x:Name="RewriteProviderCombo" Grid.Column="1" Classes="themed" Width="210" SelectionChanged="OnRewriteProviderChanged">
+                        <ComboBoxItem Content="Off (Direct STT)" />
+                        <ComboBoxItem Content="Single-Pass (Skip Stage 2)" />
+                        <ComboBoxItem Content="Google Gemini" />
+                        <ComboBoxItem Content="NVIDIA NIM (LLM)" />
+                        <ComboBoxItem Content="Groq Llama 3.3 70B" />
+                        <ComboBoxItem Content="OpenAI GPT-4o-mini" />
+                        <ComboBoxItem Content="Local Ollama (Offline)" />
+                      </ComboBox>
+                    </Grid>
+
+                    <Grid x:Name="Stage2ModelRow" ColumnDefinitions="150,6,*,6,Auto,5,Auto">
+                      <TextBox x:Name="Stage2FilterBox" Grid.Column="0" Classes="themed" Watermark="Filter models..." TextChanged="OnStage2FilterChanged" />
+                      <ComboBox x:Name="Stage2ModelCombo" Grid.Column="2" Classes="themed" HorizontalAlignment="Stretch" SelectionChanged="OnStage2ModelComboChanged" />
+                      <Button x:Name="BtnFetchStage2Models" Grid.Column="4" Classes="outline" Content="Fetch Live Models" Click="OnFetchStage2ModelsClick" />
+                      <Button x:Name="BtnTestStage2Model" Grid.Column="6" Classes="cta" Padding="11,5" FontSize="11.5" Content="Test Model" Click="OnTestStage2ModelClick" />
+                    </Grid>
+
+                    <Grid x:Name="Stage2CustomModelRow" ColumnDefinitions="*,6,Auto">
+                      <TextBox x:Name="Stage2CustomModelBox" Grid.Column="0" Classes="themed" Watermark="Or type exact Stage 2 model ID (e.g. nvidia/nemotron-3-ultra-550b-a55b, gemini-3.1-flash-lite)" />
+                      <Button Grid.Column="2" Classes="outline" Content="Apply ID" Click="OnApplyStage2CustomModelClick" />
+                    </Grid>
+
+                    <!-- Custom / Ollama Base URL -->
+                    <Grid x:Name="CustomUrlRow" ColumnDefinitions="*,8,180" IsVisible="False">
+                      <TextBox x:Name="CustomBaseUrlBox" Grid.Column="0" Classes="themed" Watermark="Base URL (e.g. http://localhost:11434/v1)" />
+                      <Button Grid.Column="2" Classes="outline" Content="Save Base URL" Click="OnSaveCustomUrlClick" />
+                    </Grid>
+
+                    <TextBlock x:Name="Stage2ModelStatusText" Text="" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" IsVisible="False" TextWrapping="Wrap" />
+                  </StackPanel>
+
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+
+                  <!-- Live Test Result Banner -->
+                  <TextBlock x:Name="ConnectionStatusText" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="False" TextWrapping="Wrap" />
+
+                  <!-- Offline whisper.cpp Model Manager -->
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="Offline whisper.cpp Models" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="Downloaded directly into %LOCALAPPDATA%\EmberVox\models\ for 100% private offline dictation." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      </StackPanel>
+                      <TextBlock x:Name="ModelsDirHint" Grid.Column="1" Text="Local GGML" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                    <StackPanel x:Name="WhisperModelsPanel" Spacing="7" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- CARD 3: HISTORY ON THIS PC -->
+              <Border Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18,14">
+                <StackPanel Spacing="0">
+                  <TextBlock Text="History on this PC" FontSize="11" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,12">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="Recordings kept" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="Encrypted WAV recordings for playback in History. Expired audio is deleted automatically; text stays." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ComboBox x:Name="RecordingsKeptCombo" Grid.Column="1" Classes="themed" Width="110" VerticalAlignment="Center" SelectionChanged="OnRecordingsKeptChanged">
+                      <ComboBoxItem Content="Off" />
+                      <ComboBoxItem Content="7 days" />
+                      <ComboBoxItem Content="30 days" />
+                      <ComboBoxItem Content="90 days" />
+                    </ComboBox>
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,12">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="Delete history" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock x:Name="SettingsHistoryStatsText" Text="0 dictations, encrypted locally." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="outline" Content="Delete history..." Click="OnDeleteAllHistoryClick" VerticalAlignment="Center" />
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,2">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="Reports you sent" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock x:Name="SettingsReportsText" Text="None flagged." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <Button x:Name="BtnDeleteReports" Grid.Column="1" Classes="outline" Content="Clear all reports..." IsEnabled="False" Click="OnDeleteAllReportsClick" VerticalAlignment="Center" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <!-- CARD 4: APP + 4 THEMES -->
+              <Border Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18,14">
+                <StackPanel Spacing="0">
+                  <TextBlock Text="App" FontSize="11" FontWeight="Regular" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,12">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="Appearance" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="Switch live between Ocean Dark, Ocean Light, Ember Orange, and Deep Teal." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="{DynamicResource BgTroughBrush}" BorderBrush="{DynamicResource BorderDividerBrush}" BorderThickness="1" CornerRadius="7" Padding="2.5" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="2.5">
+                        <Button x:Name="BtnThemeOceanDark" Classes="seg active" Padding="9,0" Content="Ocean Dark" Click="OnThemeClick" Tag="ocean-dark" />
+                        <Button x:Name="BtnThemeOceanLight" Classes="seg" Padding="9,0" Content="Ocean Light" Click="OnThemeClick" Tag="ocean-light" />
+                        <Button x:Name="BtnThemeEmber" Classes="seg" Padding="9,0" Content="Ember" Click="OnThemeClick" Tag="ember-orange" />
+                        <Button x:Name="BtnThemeTeal" Classes="seg" Padding="9,0" Content="Teal" Click="OnThemeClick" Tag="deep-teal" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,12">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="Launch at login" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="EmberVox starts silently in the Windows system tray." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="ToggleLaunchLogin" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" IsCheckedChanged="OnLaunchLoginChanged" />
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,12">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="Always run as administrator" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="Lets you dictate into elevated apps (Windows asks for UAC confirmation on launch)." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="ToggleRunAdmin" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center" IsCheckedChanged="OnRunAdminChanged" />
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource BorderDividerBrush}" />
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,2">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="EmberVox 1.0.0" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock x:Name="SettingsUpdateSub" Text="Hybrid Cloud + Offline · AES-256-GCM Encrypted" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Button Classes="outline" Content="Test Pill" Click="OnSettingsTestPillClick" />
+                      <Button Classes="outline" Content="Check for Updates" Click="OnCheckUpdatesClick" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- WORD EDITOR MODAL -->
+    <Border x:Name="WordEditorOverlay" Background="#A8000000" IsVisible="False" ZIndex="50">
+      <Border Width="540" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="16" Padding="24" BoxShadow="0 24 64 0 #AA000000">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock x:Name="WordEditorTitle" Grid.Column="0" Text="Fix a misheard word" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+              <Button Grid.Column="1" Classes="winctrl" Click="OnCloseWordEditorClick"><TextBlock Text="✕" FontSize="12" /></Button>
+            </Grid>
+            <StackPanel x:Name="EditorSentenceSection" Spacing="6" IsVisible="False">
+              <TextBlock Text="Click what EmberVox heard wrong, then type what you said." FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <Border Background="{DynamicResource BgInsetBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+                <WrapPanel x:Name="EditorSentenceTokens" Orientation="Horizontal" />
+              </Border>
+            </StackPanel>
+            <StackPanel Spacing="5">
+              <TextBlock Text="Should be" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBox x:Name="EditorShouldBeBox" Classes="themed" Watermark="e.g. BAUS" />
+            </StackPanel>
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="Heard as" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="When it fits (recommended) vs Always" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+              </Grid>
+              <StackPanel x:Name="EditorHeardAsPanel" Spacing="7" />
+              <Button Classes="outline" HorizontalAlignment="Left" Content="+ Add another" Click="OnAddHeardAsRowClick" Margin="0,2,0,0" />
+            </StackPanel>
+            <StackPanel Spacing="5">
+              <TextBlock Text="Note, optional" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBox x:Name="EditorNoteBox" Classes="themed" Watermark="Say what it is. Helps EmberVox tell when you mean this word." />
+            </StackPanel>
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,6,0,0">
+              <Button x:Name="BtnEditorRemove" Grid.Column="0" Classes="outline" Content="Remove" Click="OnRemoveVocabEntryClick" IsVisible="False" />
+              <Button Grid.Column="2" Classes="outline" Content="Cancel" Click="OnCloseWordEditorClick" Margin="0,0,8,0" />
+              <Button x:Name="BtnEditorSave" Grid.Column="3" Classes="cta" Content="Add to vocabulary" Click="OnSaveVocabEntryClick" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Border>
+
+    <!-- HOW IT WORKS MODAL -->
+    <Border x:Name="HowItWorksOverlay" Background="#A8000000" IsVisible="False" ZIndex="50">
+      <Border Width="540" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource CardGradientBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="16" Padding="24" BoxShadow="0 24 64 0 #AA000000">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Text="It can tell BAUS from the boss" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <Button Grid.Column="1" Classes="winctrl" Click="OnCloseHowItWorksClick"><TextBlock Text="✕" FontSize="12" /></Button>
+          </Grid>
+          <TextBlock Text="Your repo is business-analytics-ui-service, and your team calls it BAUS. Speech recognition hears boss, paws, or pause. Add it once with a short note — after that, EmberVox goes by the sentence." FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="20" />
+          <Border Background="{DynamicResource BgInsetBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Similar sound. Different meaning." FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentPrimaryBrush}" />
+              <TextBlock Text="Heard: &quot;خلينا نـ pause كل الشغل ده لحد ما ناخد approval على الـ PR بتاعة الـ pause الأول.&quot;" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+              <TextBlock Text="Written: &quot;Let's pause all this work until we get approval on the BAUS PR first.&quot;" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Button Classes="cta" HorizontalAlignment="Right" Content="Got it" Click="OnCloseHowItWorksClick" />
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- SHORTCUT RECORDER POPOVER (4 exact states matching recorder_states_sheet.png) -->
+    <Popup x:Name="ShortcutRecorderPopup"
+           Placement="BottomEdgeAlignedRight"
+           VerticalOffset="8"
+           IsLightDismissEnabled="False"
+           OverlayDismissEventPassThrough="False">
+      <Border x:Name="RecorderPopoverCard"
+              Width="328"
+              CornerRadius="12"
+              Background="{DynamicResource CardGradientBrush}"
+              BorderBrush="{DynamicResource BorderStrongBrush}"
+              BorderThickness="1"
+              Padding="16,14,16,12"
+              BoxShadow="0 18 44 0 #CC000000">
+        <StackPanel Spacing="10">
+          <!-- Header -->
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="RecorderTitleText"
+                       Grid.Column="0"
+                       Text="Press your dictation shortcut"
+                       FontSize="12.5"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       VerticalAlignment="Center" />
+            <TextBlock x:Name="RecorderContextText"
+                       Grid.Column="1"
+                       Text="Dictation"
+                       FontSize="11"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       VerticalAlignment="Center" />
+          </Grid>
+
+          <!-- Capture box (Idle / Holding / Smooth Valid Pulse + Checkmark / Conflict Coral-Red) -->
+          <Border x:Name="RecorderCaptureBox"
+                  MinHeight="72"
+                  CornerRadius="10"
+                  BorderThickness="1.2"
+                  BorderBrush="{DynamicResource AccentPrimaryBrush}"
+                  Background="{DynamicResource BgInsetBrush}"
+                  ClipToBounds="True"
+                  BoxShadow="0 0 14 0 #245BD0D6">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.16" />
+              </Transitions>
+            </Border.Transitions>
+            <Grid>
+              <!-- Smooth Estarsel translucent tint flash layer (0.22 -> 0.06 over 380ms, zero harsh permanent block!) -->
+              <Border x:Name="RecorderFlashTint"
+                      Opacity="0"
+                      Background="{DynamicResource AccentPrimaryBrush}"
+                      IsHitTestVisible="False">
+                <Border.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.38" Easing="CubicEaseOut" />
+                  </Transitions>
+                </Border.Transitions>
+              </Border>
+
+              <Grid Margin="12,10">
+              <!-- State 1: Idle dashed hints [Ctrl] [Win] or [Ctrl] [Alt] [D] -->
+              <StackPanel x:Name="RecorderEmptyHints"
+                          Orientation="Horizontal"
+                          Spacing="6"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center">
+                <Grid MinWidth="42" Height="32">
+                  <Rectangle StrokeDashArray="3,2.2" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1.2" RadiusX="6" RadiusY="6" Fill="Transparent" />
+                  <TextBlock Text="Ctrl" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0" />
+                </Grid>
+                <Grid MinWidth="42" Height="32">
+                  <Rectangle StrokeDashArray="3,2.2" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1.2" RadiusX="6" RadiusY="6" Fill="Transparent" />
+                  <TextBlock Text="Win" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0" />
+                </Grid>
+                <TextBlock Text="or" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="1,0" />
+                <Grid MinWidth="42" Height="32">
+                  <Rectangle StrokeDashArray="3,2.2" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1.2" RadiusX="6" RadiusY="6" Fill="Transparent" />
+                  <TextBlock Text="Ctrl" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0" />
+                </Grid>
+                <Grid MinWidth="38" Height="32">
+                  <Rectangle StrokeDashArray="3,2.2" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1.2" RadiusX="6" RadiusY="6" Fill="Transparent" />
+                  <TextBlock Text="Alt" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0" />
+                </Grid>
+                <Grid MinWidth="32" Height="32">
+                  <Rectangle StrokeDashArray="3,2.2" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1.2" RadiusX="6" RadiusY="6" Fill="Transparent" />
+                  <TextBlock Text="D" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0" />
+                </Grid>
+              </StackPanel>
+
+              <!-- States 2–4: Solid live keycaps -->
+              <StackPanel x:Name="RecorderLiveCapsPanel"
+                          Orientation="Horizontal"
+                          Spacing="7"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          IsVisible="False" />
+
+              <!-- State 3 Badge: Crisp Valid Checkmark ✓ on right -->
+              <Border x:Name="RecorderValidBadge"
+                      Width="22"
+                      Height="22"
+                      CornerRadius="11"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Center"
+                      Background="{DynamicResource AccentPrimaryBrush}"
+                      IsVisible="False">
+                <TextBlock Text="✓" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource CtaPrimaryTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+
+              <!-- State 4 Badge: Coral-red Warning ! on right -->
+              <Border x:Name="RecorderConflictBadge"
+                      Width="22"
+                      Height="22"
+                      CornerRadius="11"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Center"
+                      Background="#2CE87461"
+                      BorderBrush="#E87461"
+                      BorderThickness="1.2"
+                      IsVisible="False">
+                <TextBlock Text="!" FontSize="13" FontWeight="Bold" Foreground="#E87461" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              </Grid>
+            </Grid>
+          </Border>
+
+          <!-- Thin 18x3 accent dash above valid hint (matches rec_valid_88s) -->
+          <StackPanel Spacing="5">
+            <Border x:Name="RecorderValidDash"
+                    Width="18"
+                    Height="3"
+                    CornerRadius="1.5"
+                    HorizontalAlignment="Left"
+                    Background="{DynamicResource AccentPrimaryBrush}"
+                    IsVisible="False" />
+
+            <!-- Dynamic helper / valid / conflict text -->
+            <TextBlock x:Name="RecorderHintText"
+                       Text="Press the keys you'll hold together, like Ctrl+Win, or one you don't type with."
+                       FontSize="11.5"
+                       LineHeight="16"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap" />
+
+            <!-- State 4 Recovery Pill Button: "Use Ctrl+Win instead" -->
+            <Button x:Name="BtnUseSuggestedShortcut"
+                    HorizontalAlignment="Left"
+                    Margin="0,3,0,0"
+                    Padding="12,5"
+                    CornerRadius="999"
+                    Background="#FFFFFF"
+                    Foreground="#141E27"
+                    FontSize="11.5"
+                    FontWeight="SemiBold"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Content="Use Ctrl+Win instead"
+                    IsVisible="False"
+                    Click="OnUseSuggestedShortcutClick" />
+          </StackPanel>
+
+          <Border Height="1" Background="{DynamicResource BorderDividerBrush}" Margin="0,2,0,0" />
+
+          <!-- Footer actions -->
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <Button x:Name="BtnRecorderReset" Grid.Column="0" Classes="flat" VerticalAlignment="Center" Click="OnRecorderResetClick">
+              <Border BorderBrush="{DynamicResource AccentPrimaryBrush}" BorderThickness="0,0,0,1.2" Padding="0,0,0,1">
+                <TextBlock x:Name="RecorderResetText" Text="Reset to Ctrl+Win" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+              </Border>
+            </Button>
+
+            <Button x:Name="BtnRecorderCancel" Grid.Column="2" Classes="flat" Margin="0,0,10,0" VerticalAlignment="Center" Click="OnRecorderCancelClick">
+              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <Border Background="{DynamicResource BgKeycapBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="4" Padding="4.5,1">
+                  <TextBlock Text="Esc" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Border>
+                <TextBlock Text="Cancel" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button x:Name="BtnRecorderSave" Grid.Column="3" Classes="flat" VerticalAlignment="Center" IsEnabled="False" Click="OnRecorderSaveClick" Opacity="0.45">
+              <Border x:Name="RecorderSavePill" Background="Transparent" CornerRadius="7" Padding="7,3.5">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Border x:Name="RecorderSaveKeycap" Background="{DynamicResource BgKeycapBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="4" Padding="4.5,1">
+                    <TextBlock x:Name="RecorderSaveGlyph" Text="↵" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  </Border>
+                  <TextBlock x:Name="RecorderSaveText" Text="Save" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Popup>
+
+    <!-- TOAST / UNDO BAR -->
+    <Border x:Name="UndoToastBar" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,20" Background="{DynamicResource BgInsetBrush}" BorderBrush="{DynamicResource AccentHoverBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16,10" IsVisible="False" ZIndex="60" BoxShadow="0 12 28 0 #99000000">
+      <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+        <TextBlock x:Name="UndoToastMessage" Text="Saved" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+        <Button x:Name="BtnToastUndo" Classes="outline" Padding="10,4" FontSize="12" Content="Undo" Click="OnUndoToastClick" IsVisible="False" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

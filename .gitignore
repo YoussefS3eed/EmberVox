@@ -1,0 +1,56 @@
+# Local-only folders (kept on disk, never committed)
+references/
+design/
+dist/
+
+# .NET build & IDE artifacts
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.cache
+*.tmp
+*.pidb
+*.scc
+TestResults/
+
+# Logs & runtime databases
+*.log
+*.log.*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Models, audio, video & binaries
+*.bin
+*.gguf
+*.wav
+*.mp3
+*.mp4
+*.mkv
+*.zip
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Secrets, keys & vaults
+.env
+.env.*
+*.dpapi
+*.pfx
+*.snk
+*.pem
+*.key
+secrets/
+vault/
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store

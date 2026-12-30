@@ -1,0 +1,231 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:EmberVox.Desktop"
+        x:Class="EmberVox.Desktop.FloatingPillWindow"
+        Width="280"
+        Height="80"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        SystemDecorations="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Focusable="False"
+        CanResize="False"
+        IsHitTestVisible="False"
+        WindowStartupLocation="Manual">
+
+  <StackPanel x:Name="RootStack"
+              VerticalAlignment="Bottom"
+              HorizontalAlignment="Center"
+              Spacing="5"
+              Margin="0,0,0,4"
+              Opacity="0"
+              IsHitTestVisible="False">
+    <StackPanel.RenderTransform>
+      <TranslateTransform Y="0" />
+    </StackPanel.RenderTransform>
+    <StackPanel.Transitions>
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut" />
+      </Transitions>
+    </StackPanel.Transitions>
+
+    <!-- Subtle whisper cue above pill (cold BT wakeup or errors only) -->
+    <Border x:Name="ToastBorder"
+            HorizontalAlignment="Center"
+            Background="#EB141E27"
+            BorderBrush="{DynamicResource AccentHoverBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="999"
+            Padding="10,2"
+            IsVisible="False">
+      <TextBlock x:Name="ToastText"
+                 Text="I can hear you now"
+                 FontSize="10.5"
+                 FontWeight="Medium"
+                 Foreground="{DynamicResource AccentPrimaryBrush}" />
+    </Border>
+
+    <!-- Exact 36px sleek dark capsule matching pill_exact_states_sheet.png -->
+    <Border x:Name="PillContainer"
+            Height="36"
+            Width="172"
+            HorizontalAlignment="Center"
+            CornerRadius="18"
+            BorderThickness="1"
+            BorderBrush="{DynamicResource BorderPillBrush}"
+            Background="{DynamicResource PillGradientBrush}"
+            ClipToBounds="True"
+            BoxShadow="0 8 22 0 #A6000000">
+      <Border.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Width" Duration="0:0:0.22" Easing="CubicEaseOut" />
+          <DoubleTransition Property="Height" Duration="0:0:0.18" Easing="CubicEaseOut" />
+          <CornerRadiusTransition Property="CornerRadius" Duration="0:0:0.18" Easing="CubicEaseOut" />
+        </Transitions>
+      </Border.Transitions>
+
+      <Grid>
+        <!-- Normal Active Layout: [Voice-Reactive Dot] [Traveling Wave / Warmup / Gliding Track] [0:06 Timer] [EN/AR] -->
+        <Grid x:Name="NormalContentGrid"
+              ColumnDefinitions="Auto,*,Auto,Auto"
+              Margin="12,0,8,0"
+              VerticalAlignment="Center">
+          <Grid.Transitions>
+            <Transitions>
+              <DoubleTransition Property="Opacity" Duration="0:0:0.11" Easing="CubicEaseOut" />
+            </Transitions>
+          </Grid.Transitions>
+
+          <!-- Col 0: Voice-reactive glowing accent dot (7.5px silent -> 9.5px loud) -->
+          <Grid x:Name="DotHost"
+                Grid.Column="0"
+                Width="13"
+                Height="13"
+                Margin="0,0,8,0"
+                VerticalAlignment="Center">
+            <Ellipse x:Name="GlowHalo"
+                     Width="13"
+                     Height="13"
+                     Fill="{DynamicResource AccentSoftBgBrush}"
+                     IsVisible="False" />
+            <Ellipse x:Name="StatusDot"
+                     Width="7.5"
+                     Height="7.5"
+                     Fill="Transparent"
+                     Stroke="#8FA3B5"
+                     StrokeThickness="1.5"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center">
+              <Ellipse.Transitions>
+                <Transitions>
+                  <DoubleTransition Property="Width" Duration="0:0:0.08" Easing="CubicEaseOut" />
+                  <DoubleTransition Property="Height" Duration="0:0:0.08" Easing="CubicEaseOut" />
+                </Transitions>
+              </Ellipse.Transitions>
+            </Ellipse>
+          </Grid>
+
+          <!-- Col 1: Traveling Waveform / Warmup text / Processing gliding track -->
+          <Grid Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+            <TextBlock x:Name="WarmupText"
+                       Text="Warming up..."
+                       FontSize="11.5"
+                       FontWeight="SemiBold"
+                       Foreground="#FFFFFF"
+                       VerticalAlignment="Center"
+                       IsVisible="False" />
+
+            <local:WaveformControl x:Name="LiveWave"
+                                   Height="20"
+                                   StrokeWidth="2.0"
+                                   Amplitude="0.0"
+                                   PureWhiteLine="True"
+                                   HorizontalAlignment="Stretch"
+                                   VerticalAlignment="Center"
+                                   IsVisible="False" />
+
+            <!-- Razor-thin 2.5px muted track with glowing bright accent glider -->
+            <Border x:Name="ProcessingTrack"
+                    Height="2.5"
+                    CornerRadius="1.25"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    Background="#38FFFFFF"
+                    ClipToBounds="True"
+                    IsVisible="False">
+              <Border x:Name="ProcessingGlider"
+                      Width="28"
+                      Height="2.5"
+                      CornerRadius="1.25"
+                      HorizontalAlignment="Left"
+                      Background="{DynamicResource AccentPrimaryBrush}" />
+            </Border>
+          </Grid>
+
+          <!-- Col 2: Tabular elapsed timer revealed at >= 5.0s -->
+          <TextBlock x:Name="TimerText"
+                     Grid.Column="2"
+                     Text="0:05"
+                     FontSize="11"
+                     FontWeight="Medium"
+                     Foreground="#DCE6EE"
+                     Margin="8,0,0,0"
+                     VerticalAlignment="Center"
+                     IsVisible="False"
+                     Opacity="0">
+            <TextBlock.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.16" Easing="CubicEaseOut" />
+              </Transitions>
+            </TextBlock.Transitions>
+          </TextBlock>
+
+          <!-- Col 3: Compact bordered EN / AR badge -->
+          <Border x:Name="LangBadgeBorder"
+                  Grid.Column="3"
+                  Height="19"
+                  MinWidth="25"
+                  CornerRadius="9.5"
+                  BorderThickness="1"
+                  BorderBrush="#3DFFFFFF"
+                  Background="#14FFFFFF"
+                  Padding="5.5,0"
+                  Margin="8,0,0,0"
+                  VerticalAlignment="Center">
+            <TextBlock x:Name="LangBadgeText"
+                       Text="EN"
+                       FontSize="9.5"
+                       FontWeight="SemiBold"
+                       Foreground="#EBF3F7"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Border>
+        </Grid>
+
+        <!-- Done Flash Mini-Pill Center Bar (48x34 capsule, 18x4 glowing accent bar, 360ms) -->
+        <Border x:Name="DoneBar"
+                Width="18"
+                Height="4"
+                CornerRadius="2"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource AccentPrimaryBrush}"
+                IsVisible="False"
+                BoxShadow="0 0 10 0 #805BD0D6" />
+
+        <!-- Exact "Nothing heard" pill state (144x36, no EN badge) -->
+        <StackPanel x:Name="NothingHeardPanel"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IsVisible="False">
+          <Ellipse Width="9"
+                   Height="9"
+                   Fill="Transparent"
+                   Stroke="#9CB0B8"
+                   StrokeThickness="1.6"
+                   VerticalAlignment="Center" />
+          <TextBlock Text="Nothing heard"
+                     FontSize="12.5"
+                     FontWeight="SemiBold"
+                     Foreground="#FFFFFF"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Exact "Discarded" pill state on Esc key (106x36, centered muted-white, no dot/badge) -->
+        <TextBlock x:Name="DiscardedText"
+                   Text="Discarded"
+                   FontSize="12.5"
+                   FontWeight="Medium"
+                   Foreground="#E0EAEE"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   IsVisible="False" />
+      </Grid>
+    </Border>
+  </StackPanel>
+</Window>

@@ -1,0 +1,233 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="EmberVox.Desktop.App"
+             Name="EmberVox"
+             RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <SolidColorBrush x:Key="BgCanvasBrush" Color="#17212B" />
+    <SolidColorBrush x:Key="WindowBorderBrush" Color="#2970B9EE" />
+    <SolidColorBrush x:Key="BgInsetBrush" Color="#141E27" />
+    <SolidColorBrush x:Key="BgTroughBrush" Color="#111A22" />
+    <SolidColorBrush x:Key="BgSegmentActiveBrush" Color="#2B3E50" />
+    <SolidColorBrush x:Key="BgKeycapBrush" Color="#293846" />
+    <SolidColorBrush x:Key="BgInputBrush" Color="#141E27" />
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#33485B" />
+    <SolidColorBrush x:Key="BorderDividerBrush" Color="#1F70B9EE" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#4F677B" />
+    <SolidColorBrush x:Key="BorderPillBrush" Color="#405567" />
+    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#5BD0D6" />
+    <SolidColorBrush x:Key="AccentGlowBrush" Color="#70B9EE" />
+    <SolidColorBrush x:Key="AccentSoftBgBrush" Color="#1E5BD0D6" />
+    <SolidColorBrush x:Key="AccentHoverBorderBrush" Color="#885BD0D6" />
+    <SolidColorBrush x:Key="AccentBarTrackBrush" Color="#273949" />
+    <SolidColorBrush x:Key="ChartBarMutedBrush" Color="#4A8199" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFAFF" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C5CFD9" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#969CA6" />
+    <SolidColorBrush x:Key="CtaPrimaryBrush" Color="#5BD0D6" />
+    <SolidColorBrush x:Key="CtaPrimaryHoverBrush" Color="#72DBE0" />
+    <SolidColorBrush x:Key="CtaPrimaryTextBrush" Color="#17212B" />
+    <SolidColorBrush x:Key="NavActiveBorderBrush" Color="#405BD0D6" />
+    <SolidColorBrush x:Key="NavHoverBrush" Color="#145BD0D6" />
+
+    <RadialGradientBrush x:Key="CanvasBackgroundBrush" Center="18%,0%" GradientOrigin="18%,0%" RadiusX="85%" RadiusY="80%">
+      <GradientStop Color="#1F2E3D" Offset="0.0" />
+      <GradientStop Color="#17212B" Offset="0.58" />
+      <GradientStop Color="#121B24" Offset="1.0" />
+    </RadialGradientBrush>
+
+    <LinearGradientBrush x:Key="SidebarGradientBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+      <GradientStop Color="#233241" Offset="0.0" />
+      <GradientStop Color="#212F3D" Offset="0.58" />
+      <GradientStop Color="#1D2A37" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="CardGradientBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+      <GradientStop Color="#243342" Offset="0.0" />
+      <GradientStop Color="#1D2A37" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PillGradientBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+      <GradientStop Color="#1D2A37" Offset="0.0" />
+      <GradientStop Color="#141E27" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="NavActivePillBrush" StartPoint="0%,50%" EndPoint="100%,50%">
+      <GradientStop Color="#2F495F" Offset="0.0" />
+      <GradientStop Color="#283F53" Offset="0.58" />
+      <GradientStop Color="#233749" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0%,50%" EndPoint="100%,50%">
+      <GradientStop Color="#3AAEB5" Offset="0.0" />
+      <GradientStop Color="#5BD0D6" Offset="0.55" />
+      <GradientStop Color="#70B9EE" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="QuotaBarBrush" StartPoint="0%,50%" EndPoint="100%,50%">
+      <GradientStop Color="#3C7D96" Offset="0.0" />
+      <GradientStop Color="#589EB8" Offset="1.0" />
+    </LinearGradientBrush>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource ContentControlThemeFontFamily}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
+    <Style Selector="Button.flat">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.flat:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.flat:pressed">
+      <Setter Property="RenderTransform" Value="scale(1)" />
+    </Style>
+    <Style Selector="Button.flat:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="FontWeight" Value="Regular" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+      <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.nav.active">
+      <Setter Property="Background" Value="{DynamicResource NavActivePillBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.nav.active:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource NavActivePillBrush}" />
+    </Style>
+
+    <Style Selector="Button.seg">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="Regular" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.seg:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+      <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.seg.active">
+      <Setter Property="Background" Value="{DynamicResource BgSegmentActiveBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.seg.active:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BgSegmentActiveBrush}" />
+    </Style>
+
+    <Style Selector="Button.outline">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.outline:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBgBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBorderBrush}" />
+    </Style>
+    <Style Selector="Button.outline.pill-active">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBgBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentPrimaryBrush}" />
+    </Style>
+
+    <Style Selector="Button.cta">
+      <Setter Property="Background" Value="{DynamicResource CtaPrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource CtaPrimaryTextBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.cta:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CtaPrimaryHoverBrush}" />
+    </Style>
+
+    <Style Selector="Button.winctrl">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.winctrl:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource NavHoverBrush}" />
+      <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.winctrl.close:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#33EF5350" />
+      <Setter Property="TextBlock.Foreground" Value="#FCA5A5" />
+    </Style>
+
+    <Style Selector="TextBox.themed">
+      <Setter Property="Background" Value="{DynamicResource BgInputBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="CaretBrush" Value="{DynamicResource AccentPrimaryBrush}" />
+      <Setter Property="SelectionBrush" Value="{DynamicResource AccentSoftBgBrush}" />
+      <Setter Property="Padding" Value="9,6" />
+      <Setter Property="FontSize" Value="11.5" />
+    </Style>
+
+    <Style Selector="ComboBox.themed">
+      <Setter Property="Background" Value="{DynamicResource BgInputBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Padding" Value="9,5" />
+    </Style>
+  </Application.Styles>
+</Application>
