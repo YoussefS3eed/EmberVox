@@ -5,19 +5,60 @@
 <h1 align="center">EmberVox</h1>
 
 <p align="center">
-  Hybrid cloud + offline Windows desktop voice dictation built with <strong>.NET 10</strong> and <strong>Avalonia UI</strong>.<br/>
+  Hybrid cloud + offline cross-platform desktop voice dictation built with <strong>.NET 10</strong> and <strong>Avalonia UI</strong>.<br/>
   Bilingual Arabic &amp; English · Context-Aware Vocabulary · Bluetooth HFP Warmup · AES-256-GCM Encrypted History
 </p>
 
 <p align="center">
   <a href="https://github.com/YoussefS3eed/EmberVox/releases/tag/v1.0.0"><img alt="Release v1.0.0" src="https://img.shields.io/badge/release-v1.0.0-5BD0D6?style=flat-square" /></a>
-  <img alt="Platform Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-17212B?style=flat-square" />
+  <img alt="Platforms Windows · macOS · Linux" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-17212B?style=flat-square" />
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square" />
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-4ADE80?style=flat-square" /></a>
 </p>
 
 > **Maintenance Status — Final As-Is Release (`v1.0.0`)**  
 > **EmberVox v1.0.0 is a completed, as-is release.** Do not expect future updates, bug fixes, or new features. You are welcome to fork, modify, and build upon it under the [MIT License](LICENSE).
+
+---
+
+## Download (`v1.0.0`)
+
+Download the native installer for your operating system directly — no need to clone or build from source.  
+View the full release page: **[EmberVox v1.0.0 Release](https://github.com/YoussefS3eed/EmberVox/releases/tag/v1.0.0)**
+
+| Operating System | Architecture / Format | Direct Download | Size |
+| :--- | :--- | :--- | :---: |
+| **Windows** | `x64` (`.msi`) | [EmberVox-1.0.0-win-x64.msi](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-win-x64.msi) | `39.66 MB` |
+| **macOS** | Apple Silicon `arm64` (`.dmg`) | [EmberVox-1.0.0-macos-arm64.dmg](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-macos-arm64.dmg) | `51.05 MB` |
+| **macOS** | Intel `x64` (`.dmg`) | [EmberVox-1.0.0-macos-x64.dmg](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-macos-x64.dmg) | `52.93 MB` |
+| **Linux** | Debian / Ubuntu `amd64` (`.deb`) | [EmberVox-1.0.0-linux-amd64.deb](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-linux-amd64.deb) | `35.41 MB` |
+| **Linux** | Debian / Ubuntu `arm64` (`.deb`) | [EmberVox-1.0.0-linux-arm64.deb](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-linux-arm64.deb) | `32.73 MB` |
+| **Linux** | Fedora / RHEL / openSUSE `x86_64` (`.rpm`) | [EmberVox-1.0.0-linux-x86_64.rpm](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-linux-x86_64.rpm) | `44.39 MB` |
+| **Linux** | Universal `x86_64` (`.AppImage`) | [EmberVox-1.0.0-linux-x86_64.AppImage](https://github.com/YoussefS3eed/EmberVox/releases/download/v1.0.0/EmberVox-1.0.0-linux-x86_64.AppImage) | `41.60 MB` |
+
+### Quick Install
+
+- **Windows (`.msi`):** Double-click **`EmberVox-1.0.0-win-x64.msi`**. Self-contained (no separate `.NET` runtime required). Installs per-user to `%LOCALAPPDATA%\Programs\EmberVox` with Start Menu and Desktop shortcuts and clean uninstall.
+- **macOS (`.dmg`):** Open the `.dmg` and drag **EmberVox** into **`Applications`**. Because the build is ad-hoc signed, if Gatekeeper warns run:
+  ```bash
+  xattr -cr /Applications/EmberVox.app
+  ```
+  Grant **Microphone** permission (and **Accessibility** for auto-paste). For audio capture, install `ffmpeg` (`brew install ffmpeg`) or `sox` (`brew install sox`).
+- **Linux (`.deb` / `.rpm` / `.AppImage`):**
+  ```bash
+  # Debian / Ubuntu
+  sudo dpkg -i EmberVox-1.0.0-linux-amd64.deb       # or arm64
+
+  # Fedora / RHEL / openSUSE
+  sudo rpm -i EmberVox-1.0.0-linux-x86_64.rpm
+
+  # Universal AppImage
+  chmod +x EmberVox-1.0.0-linux-x86_64.AppImage
+  ./EmberVox-1.0.0-linux-x86_64.AppImage
+  ```
+  *Optional runtime tools for clipboard paste &amp; audio capture:*
+  - **X11:** `sudo apt install xclip xdotool pulseaudio-utils`
+  - **Wayland:** `sudo apt install wl-clipboard wtype pipewire`
 
 ---
 
@@ -47,8 +88,20 @@
   - Ocean Dark (default), Ocean Light, Ember Orange, and Deep Teal.
 - **Privacy &amp; Local Encryption**
   - Every transcript, raw transcript, recording, and vocabulary entry is encrypted per row with **AES-256-GCM** (table/row-bound AAD) inside local **SQLite (WAL mode)**.
-  - API keys and the database master key are stored separately via **Windows DPAPI** (`CurrentUser`) — never written to plaintext SQLite or logs.
+  - API keys and the database master key are stored separately via the OS secret vault (**Windows DPAPI** / **macOS Keychain** / **Linux Secret Service**) — never written to plaintext SQLite or logs.
   - Optional encrypted local WAV playback with configurable retention (`Off`, `7`, `30`, `90` days) and RAM-only search.
+
+---
+
+## Configuration
+
+EmberVox uses **bring-your-own-keys** (or runs 100% offline):
+1. Open **Settings → Engine &amp; Hybrid Cloud / Offline → API Key Vault**.
+2. Paste and **Save** keys for any provider you use (each key is stored independently in your OS secret vault).
+3. Use **Fetch Live Models** and **Test Model** to verify connectivity for Stage 1 and Stage 2.
+4. For offline dictation or automatic fallback, download `ggml-base.bin`, `ggml-small.bin`, or `ggml-large-v3-turbo-q5_0.bin` under **Offline whisper.cpp Models**.
+
+Default Windows shortcut: hold **`Ctrl+Win`** to talk and release to paste; double-tap for hands-free mode; press **`Esc`** to cancel.
 
 ---
 
@@ -58,108 +111,58 @@
 EmberVox.sln
 ├── src/
 │   ├── EmberVox.Platform.Abstractions/   # Audio, hotkey, text-injection, secret-store & overlay contracts
+│   ├── EmberVox.Platform.Windows/        # WASAPI capture/playback, WH_KEYBOARD_LL, clipboard paste & DPAPI vault
+│   ├── EmberVox.Platform.MacOS/          # CoreAudio/ffmpeg, Keychain, pbcopy/osascript & LaunchAgent support
+│   ├── EmberVox.Platform.Linux/          # PipeWire/PulseAudio, secret-tool, wl-copy/xclip & XDG autostart
 │   ├── EmberVox.STT.Abstractions/        # Provider, rewrite, vocabulary & model discovery contracts
 │   ├── EmberVox.STT.Providers/           # Gemini, NVIDIA NIM, Groq, OpenAI, Deepgram, whisper.cpp & Hybrid Router
 │   ├── EmberVox.Storage/                 # SQLite WAL + AES-256-GCM envelope encryption + retention sweeper
 │   ├── EmberVox.Core/                    # DictationOrchestrator, BluetoothWarmupFSM, WavAudioCodec & vocab processor
-│   ├── EmberVox.Platform.Windows/        # WASAPI capture/playback, WH_KEYBOARD_LL, clipboard paste & DPAPI vault
 │   └── EmberVox.Desktop/                 # Avalonia 11.2.7 desktop UI, floating pill, system tray & app icon
+├── installer/
+│   ├── windows/                          # WiX v5 MSI project & build script
+│   ├── macos/                            # .app bundle + .icns + .dmg builder
+│   └── linux/                            # .deb, .rpm & .AppImage builder
 └── tests/
     └── EmberVox.Tests/                   # xUnit unit tests (56 tests)
 ```
 
 ---
 
-## Installation, Building &amp; Distribution
+## Building from Source (Developers)
 
-> **Maintenance Status — Final As-Is Release (`v1.0.0`)**  
-> **EmberVox v1.0.0 is a completed, as-is release.** Do not expect future updates, bug fixes, or new features. Forks and community modifications are welcome under the [MIT License](LICENSE).
+Requires the **.NET 10 SDK** (or newer).
 
-### 1. Windows (`win-x64`) — Native `.msi` Installer
-
-#### End-User Installation
-1. Download **`EmberVox-1.0.0-win-x64.msi`** from the [v1.0.0 Release page](https://github.com/YoussefS3eed/EmberVox/releases/tag/v1.0.0).
-2. Double-click the `.msi` installer (self-contained — no separate `.NET` runtime required!). It installs per-user into `%LOCALAPPDATA%\Programs\EmberVox` with Start Menu and Desktop shortcuts and clean uninstall support.
-
-#### Building &amp; Creating the MSI from Source
-Requires Windows (`win-x64`) and the **.NET 10 SDK**.
-
-```powershell
+```bash
 git clone https://github.com/YoussefS3eed/EmberVox.git
 cd EmberVox
 
 # Run all 56 unit tests
 dotnet test EmberVox.sln -c Release
 
-# Build self-contained WiX v5 MSI installer
+# Run the desktop app directly
+dotnet run --project src/EmberVox.Desktop/EmberVox.Desktop.csproj -c Release
+```
+
+### Build Native Installers Locally
+
+```powershell
+# Windows (.msi via WiX Toolset v5)
 ./installer/windows/build-msi.ps1 -Version 1.0.0
 # Output: dist/installers/EmberVox-1.0.0-win-x64.msi
 ```
 
----
-
-### 2. macOS (`osx-arm64` Apple Silicon &amp; `osx-x64` Intel) — Native `.dmg` Installer
-
-#### End-User Installation
-1. Download **`EmberVox-1.0.0-macos-arm64.dmg`** (Apple Silicon) or **`EmberVox-1.0.0-macos-x64.dmg`** (Intel) from the [v1.0.0 Release page](https://github.com/YoussefS3eed/EmberVox/releases/tag/v1.0.0).
-2. Open the `.dmg` and drag **EmberVox** into **`Applications`**.
-3. Because the release bundle is ad-hoc signed, clear the quarantine attribute before first launch if Gatekeeper warns:
-   ```bash
-   xattr -cr /Applications/EmberVox.app
-   ```
-4. Grant **Microphone** permission (and **Accessibility** if using auto-paste via `Cmd+V`). For audio capture, install `ffmpeg` (`brew install ffmpeg`) or `sox` (`brew install sox`).
-
-#### Building the `.dmg` from Source (on macOS)
 ```bash
+# macOS (.dmg — run on macOS)
 chmod +x installer/macos/build-dmg.sh
 ./installer/macos/build-dmg.sh 1.0.0 arm64   # or x64
 # Output: dist/installers/EmberVox-1.0.0-macos-arm64.dmg
-```
 
----
-
-### 3. Linux (`linux-x64` &amp; `linux-arm64`) — `.deb`, `.rpm` &amp; `.AppImage`
-
-#### End-User Installation
-Download your preferred native package from the [v1.0.0 Release page](https://github.com/YoussefS3eed/EmberVox/releases/tag/v1.0.0):
-- **Debian / Ubuntu (`amd64` / `arm64`):**
-  ```bash
-  sudo dpkg -i EmberVox-1.0.0-linux-amd64.deb
-  # or ARM64:
-  sudo dpkg -i EmberVox-1.0.0-linux-arm64.deb
-  ```
-- **Fedora / RHEL / openSUSE (`x86_64`):**
-  ```bash
-  sudo rpm -i EmberVox-1.0.0-linux-x86_64.rpm
-  ```
-- **Universal Portable (`.AppImage`):**
-  ```bash
-  chmod +x EmberVox-1.0.0-linux-x86_64.AppImage
-  ./EmberVox-1.0.0-linux-x86_64.AppImage
-  ```
-
-*Optional runtime tools for clipboard paste &amp; audio capture:*
-- **X11:** `sudo apt install xclip xdotool pulseaudio-utils`
-- **Wayland:** `sudo apt install wl-clipboard wtype pipewire`
-
-#### Building Linux Installers from Source (on Linux)
-```bash
+# Linux (.deb, .rpm, .AppImage — run on Linux)
 chmod +x installer/linux/build-linux-installers.sh
 ./installer/linux/build-linux-installers.sh 1.0.0
-# Outputs in dist/installers/: .deb (amd64 + arm64), .rpm (x86_64), .AppImage (x86_64)
+# Outputs in dist/installers/
 ```
-
----
-
-## Configuration
-
-EmberVox uses **bring-your-own-keys** (or runs 100% offline):
-1. Open **Settings → Engine & Hybrid Cloud / Offline → API Key Vault (Windows DPAPI)**.
-2. Paste and **Save** keys for any provider you use (each key is stored independently in Windows DPAPI).
-3. Use **Fetch Live Models** and **Test Model** to verify connectivity for Stage 1 and Stage 2.
-4. For offline dictation or automatic fallback, download `ggml-base.bin`, `ggml-small.bin`, or `ggml-large-v3-turbo-q5_0.bin` under **Offline whisper.cpp Models**.
-
-Default shortcut: hold **`Ctrl+Win`** to talk and release to paste; double-tap for hands-free mode; press **`Esc`** to cancel.
 
 ---
 
